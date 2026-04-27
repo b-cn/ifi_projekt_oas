@@ -4,7 +4,9 @@
  * ueber terminal ins API Verzeichnis und mit dotnet run ausfuehren --> so wird die csproj beachtet
  * 
  */
-var builder = WebApplication.CreateBuilder(args); 
+ using ifi_projekt_oas.Api.Dtos;
+
+var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddEndpointsApiExplorer(); //endpoints fuer swagger
 builder.Services.AddSwaggerGen(); //swagger aktivieren
@@ -17,12 +19,12 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-List images =[]; //list of images #for testing
+List<ClientInfoDTO> clientInfo =[]; //list of Client Information DTOs
 
 app.UseHttpsRedirection(); //https umleitung
 
-//GET /image result
-app.MapGet("/imageresult", () => images); //gets all images in list
+//GET /client information
+app.MapGet("/clientinfo", () => clientInfo); //gets all client information stored in list
 
 app.MapGet("/", () => "API läuft");
 app.Run();
