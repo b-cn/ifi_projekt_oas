@@ -6,11 +6,10 @@
  */
 var builder = WebApplication.CreateBuilder(args); 
 
-builder.Services.AddControllers(); // um controller zu verwenden
 builder.Services.AddEndpointsApiExplorer(); //endpoints fuer swagger
-builder.Services.AddSwaggerGen(); //swagger aktivieren 
+builder.Services.AddSwaggerGen(); //swagger aktivieren
 
-var app = builder.Build(); //anwendung bauen 
+var app = builder.Build(); //anwendung bauen
 
 if (app.Environment.IsDevelopment())
 {
@@ -18,8 +17,12 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection(); //https umleitung 
+List images =[]; //list of images #for testing
 
-app.MapControllers(); //macht alle controller erreichbar 
+app.UseHttpsRedirection(); //https umleitung
+
+//GET /image result
+app.MapGet("/imageresult", () => images); //gets all images in list
+
 app.MapGet("/", () => "API läuft");
 app.Run();
