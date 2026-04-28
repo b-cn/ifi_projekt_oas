@@ -5,6 +5,7 @@
  * 
  */
  using ifi_projekt_oas.Api.Dtos;
+ using Microsoft.AspNetCore.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +26,17 @@ app.UseHttpsRedirection(); //https umleitung
 
 //GET /client information
 app.MapGet("/clientinfo", () => clientInfo); //gets all client information stored in list
+
+// dummy post fuer bilder
+app.MapPost("/uploadedImage", (IFormFile image) =>
+{
+    return Results.Ok(new
+    {
+        image.FileName,
+        image.Length
+    });
+})
+.DisableAntiforgery();
 
 app.MapGet("/", () => "API läuft");
 app.Run();
