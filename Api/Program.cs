@@ -1,16 +1,13 @@
-/*
- * dependencies problem
- * file wird isoliert ausgefuehrt und findet webapplication nicht
- * ueber terminal ins API Verzeichnis und mit dotnet run ausfuehren --> so wird die csproj beachtet
- * 
- */
- using ifi_projekt_oas.Api.Dtos;
- using Microsoft.AspNetCore.Http;
+using Api;
+using ifi_projekt_oas.Api.Dtos;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddEndpointsApiExplorer(); //endpoints fuer swagger
 builder.Services.AddSwaggerGen(); //swagger aktivieren
+builder.Services.AddAntiforgery();
+
+builder.Services.AddScoped<AiService>(); //addscoped: 1 instanz von aiservice pro request
 
 var app = builder.Build(); //anwendung bauen
 
@@ -19,6 +16,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+app.UseAntiforgery();
 
 List<ClientInfoDTO> clientInfo =[]; //list of Client Information DTOs
 
@@ -27,16 +25,13 @@ app.UseHttpsRedirection(); //https umleitung
 //GET /client information
 app.MapGet("/clientinfo", () => clientInfo); //gets all client information stored in list
 
-// dummy post fuer bilder
-app.MapPost("/uploadedImage", (IFormFile image) =>
+
+app.MapPost("/analyse", async (AiService aiService, IFormFileCollection uploaded) =>
 {
-    return Results.Ok(new
-    {
-        image.FileName,
-        image.Length
-    });
+    return await aiService.ProcessImages(uploaded);
 })
 .DisableAntiforgery();
+
 
 app.MapGet("/", () => "API läuft");
 app.Run();
