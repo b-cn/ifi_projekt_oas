@@ -22,8 +22,7 @@ public class AiService
 
       return Results.Ok(new ResponseDTO(
          Result: true,
-         Confidence: 0.99,
-         Comment: "hi"
+         Confidence: 0.99
       ));
    }
 }
