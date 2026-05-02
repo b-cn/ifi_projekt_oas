@@ -4,7 +4,7 @@ namespace Api;
 
 public class AiService
 {
-   public async Task<IResult> ProcessImages(IFormFileCollection upload) // fuegt dem aktuellen Projektordner den Unterordner "images"
+   public async Task<IResult> ProcessImages(IFormFileCollection upload) 
    {
       if (upload.Count != 2)
       {
@@ -12,7 +12,7 @@ public class AiService
       }
       
       //Bilder Speicherung 
-      var path = Path.Combine(Directory.GetCurrentDirectory(), "images");
+      var path = Path.Combine(Directory.GetCurrentDirectory(), "images");// fuegt dem aktuellen Projektordner den Unterordner "images"
       
       //muss geprüft werden, damit der Ordner erstellt wird 
       if (!Directory.Exists(path))
