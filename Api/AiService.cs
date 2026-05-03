@@ -1,4 +1,5 @@
 using ifi_projekt_oas.Api.Dtos;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Api;
 
@@ -10,6 +11,18 @@ public class AiService
       {
          return Results.BadRequest("Zwei Fotos benötigt");
       }
+      
+      //content type validierung 
+      foreach (var image in upload)
+      {
+         var fileExtension = Path.GetExtension(image.FileName).ToLower(); //to lower falls endung JPG ist
+
+         if (fileExtension != ".jpg" &&fileExtension != ".jpeg" && fileExtension != ".png")
+         {
+            return Results.BadRequest("nur jpg,jpeg und png erlaubt");
+         }
+      }
+      
       // id generierung fuer bilder  
       Guid idOfRequest = Guid.NewGuid();
       Console.WriteLine($"die ID des aktuellen Requests: {idOfRequest}");
