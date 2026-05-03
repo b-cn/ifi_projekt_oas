@@ -6,11 +6,6 @@ public class AiService
 {
    public async Task<IResult> ProcessImages(IFormFile pic1, IFormFile pic2) 
    {
-      // if (upload.Count != 2)
-      // {
-      //    return Results.BadRequest("Zwei Fotos benötigt");
-      // }
-      
       List<IFormFile> upload = new List<IFormFile>() { pic1, pic2 };
       
       //Bilder Speicherung 
@@ -23,8 +18,7 @@ public class AiService
       }
       
       var savedImages = new List<String>(); //full path als string in der liste speichern
-
-
+      
       foreach (var file in upload)
       {
 
