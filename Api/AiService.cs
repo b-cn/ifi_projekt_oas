@@ -4,12 +4,14 @@ namespace Api;
 
 public class AiService
 {
-   public async Task<IResult> ProcessImages(IFormFileCollection upload) 
+   public async Task<IResult> ProcessImages(IFormFile pic1, IFormFile pic2) 
    {
-      if (upload.Count != 2)
-      {
-         return Results.BadRequest("Zwei Fotos benötigt");
-      }
+      // if (upload.Count != 2)
+      // {
+      //    return Results.BadRequest("Zwei Fotos benötigt");
+      // }
+      
+      List<IFormFile> upload = new List<IFormFile>() { pic1, pic2 };
       
       //Bilder Speicherung 
       var path = Path.Combine(Directory.GetCurrentDirectory(), "images");// fuegt dem aktuellen Projektordner den Unterordner "images"
@@ -25,6 +27,12 @@ public class AiService
 
       foreach (var file in upload)
       {
+
+         if (file.Length == 0)
+         {
+            Results.BadRequest("No file uploaded");
+         }
+         
          var fullPath = Path.Combine(path, file.FileName); //zunaechst den originalnamen behalten
          await using var fileStream = new FileStream(fullPath, FileMode.Create);
          await file.CopyToAsync(fileStream); //kopieren des uploads auf die Festplatte
