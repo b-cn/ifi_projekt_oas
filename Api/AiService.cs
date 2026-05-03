@@ -32,15 +32,6 @@ public class AiService
          savedImages.Add(fullPath);
       }
       
-      // var results = new List<object>();
-      //
-      // foreach (IFormFile i in upload){
-      //    results.Add(new
-      //    {
-      //       i.FileName
-      //    });
-      // }
-
       return Results.Ok(new ResponseDTO(
          Result: true,
          Confidence: 0.99
