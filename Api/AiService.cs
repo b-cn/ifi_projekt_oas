@@ -15,7 +15,7 @@ public class AiService
       Console.WriteLine($"die ID des aktuellen Requests: {idOfRequest}");
 
       
-      //Bilder Speicherung 
+      //Bilder speichern 
       var path = Path.Combine(Directory.GetCurrentDirectory(), "images");// fuegt dem aktuellen Projektordner den Unterordner "images"
       
       //muss geprüft werden, damit der Ordner erstellt wird 
@@ -38,18 +38,13 @@ public class AiService
          savedImages.Add(fullPath);
       }
       
-      // var results = new List<object>();
-      //
-      // foreach (IFormFile i in upload){
-      //    results.Add(new
-      //    {
-      //       i.FileName
-      //    });
-      // }
 
       return Results.Ok(new ResponseDTO(
          Result: true,
          Confidence: 0.99
       ));
+      
+      //Nach der KI Analyse ueber schleife loeschen spaeter 
+      //File.Delete(savedImages);
    }
 }

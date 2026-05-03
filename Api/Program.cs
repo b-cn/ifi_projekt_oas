@@ -5,7 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddEndpointsApiExplorer(); //endpoints fuer swagger
 builder.Services.AddSwaggerGen(); //swagger aktivieren
-builder.Services.AddAntiforgery();
+builder.Services.AddAntiforgery(); //brauchen wir das?
 
 builder.Services.AddScoped<AiService>(); //addscoped: 1 instanz von aiservice pro request
 
