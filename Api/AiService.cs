@@ -10,6 +10,10 @@ public class AiService
       {
          return Results.BadRequest("Zwei Fotos benötigt");
       }
+      // id generierung fuer bilder  
+      Guid idOfRequest = Guid.NewGuid();
+      Console.WriteLine($"die ID des aktuellen Requests: {idOfRequest}");
+
       
       //Bilder Speicherung 
       var path = Path.Combine(Directory.GetCurrentDirectory(), "images");// fuegt dem aktuellen Projektordner den Unterordner "images"
@@ -25,7 +29,9 @@ public class AiService
 
       foreach (var file in upload)
       {
-         var fullPath = Path.Combine(path, file.FileName); //zunaechst den originalnamen behalten
+         var fileName = $"{idOfRequest}_{file.FileName}";
+         
+         var fullPath = Path.Combine(path, fileName); //zunaechst den originalnamen behalten
          await using var fileStream = new FileStream(fullPath, FileMode.Create);
          await file.CopyToAsync(fileStream); //kopieren des uploads auf die Festplatte
           
