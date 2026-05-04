@@ -14,14 +14,16 @@ Prüft zwei Bilder eines LKW auf korrekte Positionierung am Wiegeplatz.
 
 Content-Type: multipart/form-data
 
-| Feld     | Typ                 | Beschreibung                       |
-|----------|---------------------|------------------------------------|
-| _upload_ | Multipart/Form-Data | Fotos des LKW von links und rechts |
+| Feld   | Typ         | Beschreibung                         |
+|--------|-------------|--------------------------------------|
+| upload | Bilddateien | 2 Fotos des LKW: links und rechts |
 
 
-Erlaubte Dateiformate: jpg, png
+Erlaubte Dateiformate: jpg, jpeg, png
 
 Maximale Dateigröße: **5** MB pro Bild
+
+Verzeichnis der gespeicherten Dateien: ./Api/images/
 
 **Response 200: Erfolg**
 ```json
