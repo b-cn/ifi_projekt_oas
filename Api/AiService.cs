@@ -21,6 +21,22 @@ public class AiService
          Directory.CreateDirectory(path);
       }
       
+      //content type validierung 
+      foreach (var image in upload)
+      {
+         var fileExtension = Path.GetExtension(image.FileName).ToLower(); //to lower falls endung JPG ist
+
+         if (fileExtension != ".jpg" && fileExtension != ".jpeg" && fileExtension != ".png")
+         {
+            return Results.BadRequest("nur jpg,jpeg und png erlaubt");
+         }
+      }
+
+      
+      // id generierung fuer bilder  
+      Guid idOfRequest = Guid.NewGuid();
+      Console.WriteLine($"die ID des aktuellen Requests: {idOfRequest}");
+      
       var savedImages = new List<String>(); //full path als string in der liste speichern
 
 
@@ -35,14 +51,6 @@ public class AiService
          savedImages.Add(fullPath);
       }
       
-      // var results = new List<object>();
-      //
-      // foreach (IFormFile i in upload){
-      //    results.Add(new
-      //    {
-      //       i.FileName
-      //    });
-      // }
 
       return Results.Ok(new ResponseDTO(
          Result: true,
