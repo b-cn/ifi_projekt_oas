@@ -1,10 +1,14 @@
 using Api;
 using ifi_projekt_oas.Api.Dtos;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddEndpointsApiExplorer(); //endpoints fuer swagger
-builder.Services.AddSwaggerGen(); //swagger aktivieren
+builder.Services.AddSwaggerGen(options =>
+    {
+        options.SwaggerDoc("v1", new OpenApiInfo { Title = "API KI-Bildanalyse", Version = "v1.0" });
+    }); //swagger aktivieren
 builder.Services.AddAntiforgery();
 
 builder.Services.AddScoped<AiService>(); //addscoped: 1 instanz von aiservice pro request
