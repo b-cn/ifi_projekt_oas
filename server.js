@@ -1,20 +1,17 @@
 const express = require('express');
 const multer = require('multer');
-const fs = require('fs');
 const FormData = require('form-data');
 const fetch = require('node-fetch');
 
 const app = express();
 const port = 3000;
 
-const upload = multer({ dest: 'uploads/' });
+const upload = multer();
 
 app.use(express.static('public'));
 
 app.post('/upload', upload.single('image'), async (req, res) => {
     try {
-        const formData = new FormData();
-        formData.append("image", fs.createReadStream(req.file.path));
 
         // Dummy response (am samstag wird mit api gruppe dann gemergt)
         res.json({
@@ -23,6 +20,12 @@ app.post('/upload', upload.single('image'), async (req, res) => {
         });
 
         /*
+        const formData = new FormData();
+
+        formData.append("image", req.file.buffer,{
+            filename: req.file.originalname
+        });
+        
         const response = await fetch("http://localhost:5129/analyse", {
             method: "POST",
             body: formData
