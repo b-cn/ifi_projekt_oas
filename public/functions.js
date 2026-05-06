@@ -1,22 +1,34 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     let input = document.getElementById("imageInput");
-    let preview = document.getElementById("preview");
     let positionBox = document.getElementById("positionBox");
     let finalBox = document.getElementById("finalBox");
 
-    let file = null;
+    let files = [];
 
     input.onchange = function () {
-        file = this.files[0];
-        if (!file) return;
 
-        preview.src = URL.createObjectURL(file);
-    };
+    files = Array.from(this.files);
+
+    if (files.length === 0) return;
+
+    const previewContainer = document.getElementById("previewContainer");
+
+    previewContainer.innerHTML = "";
+
+    files.forEach(file => {
+
+        const img = document.createElement("img");
+
+        img.src = URL.createObjectURL(file);
+
+        previewContainer.appendChild(img);
+    });
+};
 
     window.startAnalyse = async function () {
 
-        if (!file) {
+        if (files.length === 0){
             alert("Bitte Bild auswählen!");
             return;
         }
@@ -26,7 +38,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
             const formData = new FormData();
-            formData.append("image", file);
+            files.forEach(file => {
+            formData.append("images", file);
+        });
 
             const response = await fetch("/upload", {
                 method: "POST",

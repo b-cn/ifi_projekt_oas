@@ -10,7 +10,7 @@ const upload = multer();
 
 app.use(express.static('public'));
 
-app.post('/upload', upload.single('image'), async (req, res) => {
+app.post('/upload', upload.array('images', 2), async (req, res) => {
     try {
 
         // Dummy response (am samstag wird mit api gruppe dann gemergt)

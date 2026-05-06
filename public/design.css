@@ -58,11 +58,19 @@ body {
     border-color: #3d73ff;
 }
 
-#preview {
-    max-height: 260px;
+#previewContainer {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+#previewContainer img {
+    width: 250px;
     border-radius: 12px;
     background: #f4f6f9;
-    padding: 10px;
+    padding: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
 }
 
 .result-box {
