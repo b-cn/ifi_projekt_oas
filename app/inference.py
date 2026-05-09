@@ -2,6 +2,7 @@ import io
 import os
 import pathlib
 from PIL import Image
+import sys
 
 
 class InferenceEngine:
@@ -13,7 +14,7 @@ class InferenceEngine:
 
         self._init_coral()
 
-    # 1. DETECTION + INIT
+    # DETECTION + INIT
     def _init_coral(self):
 
         try:
@@ -39,17 +40,16 @@ class InferenceEngine:
 
             self.use_coral = True
 
-            print("Coral detected → TPU active")
-
         except Exception as e:
 
             self.use_coral = False
-            print("Coral NOT detected → fallback mode")
+            print(f"Coral not detected: {e}", file=sys.stderr)
 
     # PUBLIC RUN FUNCTION
     def run(self, image_path: str):
 
         if not self.use_coral:
+            # Dummy return
             return {
                 "label": "correct",
                 "confidence": 0.95
@@ -75,10 +75,6 @@ class InferenceEngine:
 
         # Best classes
         classes = self.classify.get_classes(self.interpreter, top_k=1)
-        
-        # Print result
-        for c in classes:
-            print('%s: %.5f' % (self.labels.get(c.id, c.id), c.score))
 
         # If unknown
         if not classes:
