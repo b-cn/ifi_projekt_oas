@@ -22,6 +22,11 @@ if (app.Environment.IsDevelopment())
 }
 app.UseAntiforgery();
 
+app.UseCors(policy => policy
+    .AllowAnyOrigin()
+    .AllowAnyMethod()
+    .AllowAnyHeader());
+
 List<ClientInfoDTO> clientInfo =[]; //list of Client Information DTOs
 
 app.UseHttpsRedirection(); //https umleitung
