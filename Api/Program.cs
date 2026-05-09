@@ -1,18 +1,14 @@
 using Api;
 using ifi_projekt_oas.Api.Dtos;
 using Microsoft.OpenApi;
-var  MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 
 var builder = WebApplication.CreateBuilder(args);
+
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy(name: MyAllowSpecificOrigins,
-        policy  =>
-        {
-            policy.WithOrigins("http://localhost:3000");
-        });
+    options.AddPolicy("AllowAll", policy => policy.
+        AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
 });
-
 
 builder.Services.AddEndpointsApiExplorer(); //endpoints fuer swagger
 builder.Services.AddSwaggerGen(options =>
@@ -24,6 +20,8 @@ builder.Services.AddAntiforgery();
 builder.Services.AddScoped<AiService>(); //addscoped: 1 instanz von aiservice pro request
 
 var app = builder.Build(); //anwendung bauen
+
+app.UseCors("AllowAll");
 
 if (app.Environment.IsDevelopment())
 {
