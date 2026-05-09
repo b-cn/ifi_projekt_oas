@@ -1,8 +1,18 @@
 using Api;
 using ifi_projekt_oas.Api.Dtos;
 using Microsoft.OpenApi;
+var  MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: MyAllowSpecificOrigins,
+        policy  =>
+        {
+            policy.WithOrigins("http://localhost:3000");
+        });
+});
+
 
 builder.Services.AddEndpointsApiExplorer(); //endpoints fuer swagger
 builder.Services.AddSwaggerGen(options =>
@@ -22,10 +32,10 @@ if (app.Environment.IsDevelopment())
 }
 app.UseAntiforgery();
 
-app.UseCors(policy => policy
-    .AllowAnyOrigin()
-    .AllowAnyMethod()
-    .AllowAnyHeader());
+// app.UseCors(policy => policy
+//     .AllowAnyOrigin()
+//     .AllowAnyMethod()
+//     .AllowAnyHeader());
 
 List<ClientInfoDTO> clientInfo =[]; //list of Client Information DTOs
 

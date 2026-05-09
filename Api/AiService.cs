@@ -39,7 +39,6 @@ public class AiService
       
       var savedImages = new List<String>(); //full path als string in der liste speichern
 
-
       foreach (var file in upload)
       {
          var fileName = $"{idOfRequest}_{file.FileName}";
@@ -50,11 +49,10 @@ public class AiService
           
          savedImages.Add(fullPath);
       }
-      
-
-      return Results.Ok(new ResponseDTO(
-         Result: true,
-         Confidence: 0.99
-      ));
+      return Results.Ok(new 
+      {
+         position = "gut",
+         fazit = "erfolgreich"
+      });
    }
 }
