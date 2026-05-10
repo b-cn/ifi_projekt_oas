@@ -1,3 +1,3 @@
 namespace ifi_projekt_oas.Api.Dtos;
 
-public record ResponseDTO(string Label, double Confidence);
+public record ResponseDTO(bool Label);

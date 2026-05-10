@@ -43,7 +43,7 @@ app.UseHttpsRedirection(); //https umleitung
 app.MapGet("/clientinfo", () => clientInfo); //gets all client information stored in list
 
 
-app.MapPost("/analyse", async (AiService aiService, IFormFileCollection uploaded) =>
+app.MapPost("/analyse", async (AiService aiService, IFormFile uploaded) =>
 {
     return await aiService.ProcessImages(uploaded);
 })

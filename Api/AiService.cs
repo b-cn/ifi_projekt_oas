@@ -8,12 +8,12 @@ namespace Api;
 
 public class AiService
 {
-   public async Task<IResult> ProcessImages(IFormFileCollection upload) 
+   public async Task<IResult> ProcessImages(IFormFile upload) 
    {
-      if (upload.Count != 2)
-      {
-         return Results.BadRequest("Zwei Fotos benötigt");
-      }
+      // if (upload.Count != 2)
+      // {
+      //    return Results.BadRequest("Zwei Fotos benötigt");
+      // }
       
       //Bilder Speicherung 
       var path = Path.Combine(Directory.GetCurrentDirectory(), "images");// fuegt dem aktuellen Projektordner den Unterordner "images"
@@ -23,39 +23,32 @@ public class AiService
       }
       
       //content type validierung 
-      foreach (var image in upload)
-      {
-         var fileExtension = Path.GetExtension(image.FileName).ToLower(); //to lower falls endung JPG ist
+         var fileExtension = Path.GetExtension(upload.FileName).ToLower(); //to lower falls endung JPG ist
 
          if (fileExtension != ".jpg" && fileExtension != ".jpeg" && fileExtension != ".png")
          {
             return Results.BadRequest("nur jpg,jpeg und png erlaubt");
          }
-      }
+      
       
       // id generierung fuer bilder  
       Guid idOfRequest = Guid.NewGuid();
       Console.WriteLine($"die ID des aktuellen Requests: {idOfRequest}");
       
-      var savedImages = new List<String>(); //full path als string in der liste speichern
-
-      foreach (var file in upload)
-      {
-         var fileName = $"{idOfRequest}_{file.FileName}";
+     
+         var fileName = $"{idOfRequest}_{upload.FileName}";
          
          var fullPath = Path.Combine(path, fileName); //zunaechst den originalnamen behalten
          await using var fileStream = new FileStream(fullPath, FileMode.Create);
-         await file.CopyToAsync(fileStream); //kopieren des uploads auf die Festplatte
-          
-         savedImages.Add(fullPath);
-      }
+         await upload.CopyToAsync(fileStream); //kopieren des uploads auf die Festplatte
+      
       // return Results.Ok(new 
       // {
       //    position = "gut",
       //    fazit = "erfolgreich"
       // });
 
-      var verdict = await AnalysePosition(path); //todo 1/2 
+      var verdict = await AnalysePosition(fullPath); 
       return Results.Ok(verdict);
    }
    
@@ -63,8 +56,8 @@ public class AiService
    {
       var startInfo = new ProcessStartInfo()
       {
-         FileName = "python.exe",
-         Arguments = $"main.py \"{imagePath}\"",
+         FileName = "python3",
+         Arguments = $"../app/predict.py \"{imagePath}\"",
          UseShellExecute = false,
          RedirectStandardOutput = true,
          RedirectStandardError = true,
@@ -89,7 +82,7 @@ public class AiService
          }
 
          var result = JsonSerializer.Deserialize<AiResult>(output) ?? throw new InvalidOperationException("Ungültige Ausgabe");
-         return new ResponseDTO(result.Label, result.Confidence);
+         return new ResponseDTO(result.Label);
       }
       catch(Exception e)
       {
@@ -99,8 +92,8 @@ public class AiService
    }
    
    private record AiResult(
-      [property: JsonPropertyName("label")] string Label,
-      [property: JsonPropertyName("confidence")] double Confidence
+      [property: JsonPropertyName("result")] bool Label
+      //[property: JsonPropertyName("confidence")] double Confidence
    );
 }
    
