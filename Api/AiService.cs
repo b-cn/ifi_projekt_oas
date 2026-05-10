@@ -56,7 +56,7 @@ public class AiService
    {
       var startInfo = new ProcessStartInfo()
       {
-         FileName = "python3",
+         FileName = "python",
          Arguments = $"../app/predict.py \"{imagePath}\"",
          UseShellExecute = false,
          RedirectStandardOutput = true,
