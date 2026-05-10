@@ -39,9 +39,17 @@ public class AiService
          var fileName = $"{idOfRequest}_{upload.FileName}";
          
          var fullPath = Path.Combine(path, fileName); //zunaechst den originalnamen behalten
-         await using var fileStream = new FileStream(fullPath, FileMode.Create);
-         await upload.CopyToAsync(fileStream); //kopieren des uploads auf die Festplatte
-      
+
+         //await using var fileStream = new FileStream(fullPath, FileMode.Create);
+         //await upload.CopyToAsync(fileStream); //kopieren des uploads auf die Festplatte
+      await using (var fileStream = new FileStream(fullPath, FileMode.Create))
+      {
+         await upload.CopyToAsync(fileStream);
+         await fileStream.FlushAsync();
+      }
+
+
+
       // return Results.Ok(new 
       // {
       //    position = "gut",

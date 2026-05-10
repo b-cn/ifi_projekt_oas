@@ -8,10 +8,12 @@ engine = InferenceEngine()
 result = engine.run(sys.argv[1])
 
 # Extract confidence
-c = result["confidence"]
+#c = result["confidence"]
+label = result["label"]
 
 # Decision
-final_result = c > 0.85
+#final_result = c > 0.85
+final_result = label == "correct"
 
 print(json.dumps({
     "result": final_result
