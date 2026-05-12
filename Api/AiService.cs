@@ -9,9 +9,7 @@ public class AiService
 {
    public async Task<IResult> ProcessImages(ClientInfoDTO upload)
    {
-
-
-      //Bilder Speicherung 
+      //Speicherung der Bilder 
       var path = Path.Combine(Directory.GetCurrentDirectory(), "images");// fuegt dem aktuellen Projektordner den Unterordner "images"
       if (!Directory.Exists(path))
       {
@@ -23,22 +21,12 @@ public class AiService
       var fileName = $"{upload.Id}_{upload.Image.FileName}";
 
       var fullPath = Path.Combine(path, fileName); //zunaechst den originalnamen behalten
-
-      //await using var fileStream = new FileStream(fullPath, FileMode.Create);
-      //await upload.CopyToAsync(fileStream); //kopieren des uploads auf die Festplatte
+      
       await using (var fileStream = new FileStream(fullPath, FileMode.Create))
       {
          await upload.Image.CopyToAsync(fileStream);
-         await fileStream.FlushAsync();
+         await fileStream.FlushAsync(); //stellt sicher, dass die Datei vollständig geschrieben ist, bevor die KI Verarbeitung startet
       }
-
-
-
-      // return Results.Ok(new 
-      // {
-      //    position = "gut",
-      //    fazit = "erfolgreich"
-      // });
 
       var verdict = await AnalysePosition(fullPath);
       return Results.Ok(verdict);
@@ -75,7 +63,8 @@ public class AiService
 
          var result = JsonSerializer.Deserialize<AiResult>(output) ?? throw new InvalidOperationException("Ungültige Ausgabe");
          
-         //
+         
+         //Abghaengig von dem boolean werden unterschiedliche strings erscheinen bzw. an das Frotend weiter geleitet
          string message;
          string description;
 
@@ -91,7 +80,6 @@ public class AiService
 
          }
          
-         //return new ResponseDTO(result.Label);
          return new ResponseDTO(
             result.Label,
             description,

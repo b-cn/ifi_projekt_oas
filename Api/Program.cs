@@ -31,11 +31,6 @@ if (app.Environment.IsDevelopment())
 }
 app.UseAntiforgery();
 
-// app.UseCors(policy => policy
-//     .AllowAnyOrigin()
-//     .AllowAnyMethod()
-//     .AllowAnyHeader());
-
 app.UseHttpsRedirection(); //https umleitung
 
 app.MapPost("/analyse", async (AiService aiService, [FromForm] ReceiveClientInfoDTO image) =>
