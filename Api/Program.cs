@@ -36,20 +36,14 @@ app.UseAntiforgery();
 //     .AllowAnyMethod()
 //     .AllowAnyHeader());
 
-List<ClientInfoDTO> clientInfo =[]; //list of Client Information DTOs
-
 app.UseHttpsRedirection(); //https umleitung
 
-//GET /client information
-app.MapGet("/clientinfo", () => clientInfo); //gets all client information stored in list
-
-
-app.MapPost("/analyse", async (AiService aiService, [FromForm]ReceiveClientInfoDTO image) =>
+app.MapPost("/analyse", async (AiService aiService, [FromForm] ReceiveClientInfoDTO image) =>
 {
-        var clientInfo = new ClientInfoDTO(
-        Guid.NewGuid(),
-        image.Image
-    );
+    var clientInfo = new ClientInfoDTO(
+    Guid.NewGuid(),
+    image.Image
+);
     return await aiService.ProcessImages(clientInfo);
 })
 .DisableAntiforgery();
