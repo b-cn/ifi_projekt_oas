@@ -74,7 +74,30 @@ public class AiService
          }
 
          var result = JsonSerializer.Deserialize<AiResult>(output) ?? throw new InvalidOperationException("Ungültige Ausgabe");
-         return new ResponseDTO(result.Label);
+         
+         //
+         string message;
+         string description;
+
+         if (result.Label)
+         {
+            message = "Der LKW wurde korrekt geparkt!";
+            description = "Ok";
+         }
+         else
+         {
+            message = "Der LKW ist nicht korrekt geparkt, bitte umparken!";
+            description = "Inkorrekt";
+
+         }
+         
+         //return new ResponseDTO(result.Label);
+         return new ResponseDTO(
+            result.Label,
+            description,
+            message
+         );
+
       }
       catch (Exception e)
       {
@@ -85,7 +108,8 @@ public class AiService
 
    private record AiResult(
       [property: JsonPropertyName("result")] bool Label
-   //[property: JsonPropertyName("confidence")] double Confidence
+      //[property: JsonPropertyName("confidence")] double Confidence
    );
+
 }
 

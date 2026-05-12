@@ -1,3 +1,7 @@
 namespace Api;
 
-public record ResponseDTO(bool Label);
+public record ResponseDTO(
+    bool Label,
+    string Description,
+    string Message
+    );

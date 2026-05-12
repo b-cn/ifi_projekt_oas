@@ -38,8 +38,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
       const result = await response.json();
 
-      positionBox.innerText = "Position: " + result.label.toString();
-      finalBox.innerText = result.label.toString();
+      positionBox.innerText = "Position: " + result.description;
+
+      //finalBox.innerText = result.label.toString();
+      finalBox.innerText = result.message;
     } catch (error) {
       finalBox.innerText = "Fehler bei der Analyse!";
       console.error(error);
