@@ -1,6 +1,9 @@
-namespace ifi_projekt_oas.Api.Dtos;
+namespace Api;
 
 public record ClientInfoDTO(
-    int Id,
-    IFormFile[] Images
+
+    Guid Id,
+    IFormFile Image
+    //change to IFormFileCollection ImageCollection for multiple pictures
+
 );

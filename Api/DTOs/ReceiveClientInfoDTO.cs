@@ -1,5 +1,11 @@
-namespace ifi_projekt_oas.Api.Dtos;
+using System.ComponentModel.DataAnnotations;
+
+namespace Api;
 
 public record ReceiveClientInfoDTO(
-    IFormFile[] Images
+    [Required]
+    [ValidFile]
+    IFormFile Image
+    //for multiple images : IFormFileCollection ImageCollection
+
 );

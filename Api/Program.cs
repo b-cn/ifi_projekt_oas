@@ -1,5 +1,5 @@
 using Api;
-using ifi_projekt_oas.Api.Dtos;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +16,7 @@ builder.Services.AddSwaggerGen(options =>
         options.SwaggerDoc("v1", new OpenApiInfo { Title = "API KI-Bildanalyse", Version = "v1.0" });
     }); //swagger aktivieren
 builder.Services.AddAntiforgery();
+builder.Services.AddValidation();
 
 builder.Services.AddScoped<AiService>(); //addscoped: 1 instanz von aiservice pro request
 
@@ -43,9 +44,13 @@ app.UseHttpsRedirection(); //https umleitung
 app.MapGet("/clientinfo", () => clientInfo); //gets all client information stored in list
 
 
-app.MapPost("/analyse", async (AiService aiService, IFormFile image) =>
+app.MapPost("/analyse", async (AiService aiService, [FromForm]ReceiveClientInfoDTO image) =>
 {
-    return await aiService.ProcessImages(image);
+        var clientInfo = new ClientInfoDTO(
+        Guid.NewGuid(),
+        image.Image
+    );
+    return await aiService.ProcessImages(clientInfo);
 })
 .DisableAntiforgery();
 

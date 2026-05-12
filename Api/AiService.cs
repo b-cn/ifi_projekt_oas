@@ -1,14 +1,13 @@
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using ifi_projekt_oas.Api.Dtos;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Api;
 
 public class AiService
 {
-   public async Task<IResult> ProcessImages(IFormFile upload) 
+   public async Task<IResult> ProcessImages(ClientInfoDTO upload) 
    {
       // if (upload.Count != 2)
       // {
@@ -22,7 +21,7 @@ public class AiService
          Directory.CreateDirectory(path);
       }
       
-      //content type validierung 
+/*       //content type validierung 
          var fileExtension = Path.GetExtension(upload.FileName).ToLower(); //to lower falls endung JPG ist
 
          if (fileExtension != ".jpg" && fileExtension != ".jpeg" && fileExtension != ".png")
@@ -34,9 +33,11 @@ public class AiService
       // id generierung fuer bilder  
       Guid idOfRequest = Guid.NewGuid();
       Console.WriteLine($"die ID des aktuellen Requests: {idOfRequest}");
-      
+       */
+
+         Console.WriteLine($"die ID des aktuellen Requests: {upload.Id}");
      
-         var fileName = $"{idOfRequest}_{upload.FileName}";
+         var fileName = $"{upload.Id}_{upload.Image.FileName}";
          
          var fullPath = Path.Combine(path, fileName); //zunaechst den originalnamen behalten
 
@@ -44,7 +45,7 @@ public class AiService
          //await upload.CopyToAsync(fileStream); //kopieren des uploads auf die Festplatte
       await using (var fileStream = new FileStream(fullPath, FileMode.Create))
       {
-         await upload.CopyToAsync(fileStream);
+         await upload.Image.CopyToAsync(fileStream);
          await fileStream.FlushAsync();
       }
 

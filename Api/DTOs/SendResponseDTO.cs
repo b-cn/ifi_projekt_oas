@@ -1,4 +1,4 @@
-namespace ifi_projekt_oas.Api.Dtos;
+namespace Api;
 //eventuell unnötig
 
 public record SendResponseDTO(
