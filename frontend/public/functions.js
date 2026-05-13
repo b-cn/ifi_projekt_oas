@@ -33,11 +33,14 @@ document.addEventListener("DOMContentLoaded", function () {
       });
 
       if (!response.ok) {
-        throw new Error("Serverfehler");
+        // const result = await response.json();
+        // console.log(JSON.stringify(result))
+        // positionBox.innerText = "Fehler: " + result.errors.Image[0];
+        // return;
+        (throw new Error("Serverfehler"));
       }
 
       const result = await response.json();
-
       positionBox.innerText = "Position: " + result.description;
 
       //finalBox.innerText = result.label.toString();
