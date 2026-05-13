@@ -28,6 +28,11 @@ app.post("/upload", upload.single("image"), async (req, res) => {
       body: formData,
     });
 
+    if(!response.ok){
+    const result = await response.json();
+    res.status(400).json(result)
+    }
+
     const result = await response.json();
     res.json(result);
     // const text = await response.text();

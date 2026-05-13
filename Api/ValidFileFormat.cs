@@ -39,7 +39,7 @@ public sealed class ValidFile : ValidationAttribute
 
         if (value is not IFormFile image)
         {
-            return new ValidationResult("Value must be an IFormFile");
+            return new ValidationResult("Der Wert muss ein IFormFile sein");
         }
 
         var fileExtension = Path.GetExtension(image.FileName).ToLower(); //to lower falls endung JPG ist
@@ -47,11 +47,11 @@ public sealed class ValidFile : ValidationAttribute
         if (!validFormats.Any(x => fileExtension.Contains(x)))
         {
 
-            return new ValidationResult("Accepted Formats: jpg, jpeg and png only");
+            return new ValidationResult("Gültige Formate: nur jpg, jpeg und png");
         }
         if (image.Length > fileSizeLimit)
         {
-            return new ValidationResult("File size cannot exceed 5MB");
+            return new ValidationResult("Dateigröße darf 5 MB nicht überschreiten");
         }
         return ValidationResult.Success;
 
