@@ -35,12 +35,14 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!response.ok) {
         const result = await response.json();
         console.log(JSON.stringify(result))
+        positionBox.style.color = "red";
         positionBox.innerText = result.errors.Image[0];
         // return;
         throw new Error("Serverfehler");
       }
   
       const result = await response.json();
+      positionBox.style.color = "green";
       positionBox.innerText = "Position: " + result.description;
   
       //finalBox.innerText = result.label.toString();

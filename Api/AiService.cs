@@ -20,7 +20,7 @@ public class AiService
 
       var fileName = $"{upload.Id}_{upload.Image.FileName}";
 
-      var fullPath = Path.Combine(path, fileName); //zunaechst den originalnamen behalten
+      var fullPath = Path.Combine(path, fileName); //originalnamen behalten
       
       await using (var fileStream = new FileStream(fullPath, FileMode.Create))
       {
@@ -62,7 +62,6 @@ public class AiService
          }
 
          var result = JsonSerializer.Deserialize<AiResult>(output) ?? throw new InvalidOperationException("Ungültige Ausgabe");
-         
          
          //Abghaengig von dem boolean werden unterschiedliche strings erscheinen bzw. an das Frotend weiter geleitet
          string message;
