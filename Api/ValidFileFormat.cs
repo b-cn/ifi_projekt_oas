@@ -7,7 +7,7 @@ namespace Api;
 public sealed class ValidFile : ValidationAttribute
 {
     private List<String> validFormats = [".jpg", ".jpeg", ".png"];
-    private int fileSizeLimit = 5242880;
+    private int fileSizeLimit = 10485760;
 
     protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
     {
@@ -25,7 +25,7 @@ public sealed class ValidFile : ValidationAttribute
         }
         if (image.Length > fileSizeLimit)
         {
-            return new ValidationResult("Dateigröße darf 5 MB nicht überschreiten");
+            return new ValidationResult("Dateigröße darf 10 MB nicht überschreiten");
         }
         return ValidationResult.Success;
 
