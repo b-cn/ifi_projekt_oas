@@ -33,20 +33,20 @@ document.addEventListener("DOMContentLoaded", function () {
       });
 
       if (!response.ok) {
-        const result = await response.json();
-        console.log(JSON.stringify(result))
+        const invalidFileFormatResult = await response.json();
+        console.log(JSON.stringify(invalidFileFormatResult))
         positionBox.style.color = "red";
-        positionBox.innerText = result.errors.Image[0];
+        positionBox.innerText = invalidFileFormatResult.errors.Image[0];
         // return;
         throw new Error("Serverfehler");
       }
   
-      const result = await response.json();
+      const dtoResult = await response.json();
       positionBox.style.color = "green";
-      positionBox.innerText = "Position: " + result.description;
+      positionBox.innerText = "Position: " + dtoResult.description;
   
-      //finalBox.innerText = result.label.toString();
-      finalBox.innerText = result.message;
+      //finalBox.innerText = dtoResult.label.toString();
+      finalBox.innerText = dtoResult.message;
     } catch (error) {
       finalBox.innerText = "Fehler bei der Analyse!";
       console.error(error);

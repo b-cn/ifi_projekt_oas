@@ -61,13 +61,13 @@ public class AiService
             throw new InvalidOperationException("Fehler: " + err);
          }
 
-         var result = JsonSerializer.Deserialize<AiResult>(output) ?? throw new InvalidOperationException("Ungültige Ausgabe");
+         var analysisResult = JsonSerializer.Deserialize<AiResult>(output) ?? throw new InvalidOperationException("Ungültige Ausgabe");
          
          //Abghaengig von dem boolean werden unterschiedliche strings erscheinen bzw. an das Frotend weiter geleitet
          string message;
          string description;
 
-         if (result.Label)
+         if (analysisResult.Label)
          {
             message = "Der LKW wurde korrekt geparkt!";
             description = "Ok";
@@ -80,7 +80,7 @@ public class AiService
          }
          
          return new ResponseDTO(
-            result.Label,
+            analysisResult.Label,
             description,
             message
          );
