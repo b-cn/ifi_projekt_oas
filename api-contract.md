@@ -1,5 +1,5 @@
 # API für Positionsanalyse
-Stand: 04.05.26
+Stand: 16.05.26
 
 ## URL
 
@@ -14,9 +14,9 @@ Prüft zwei Bilder eines LKW auf korrekte Positionierung am Wiegeplatz.
 
 Content-Type: multipart/form-data
 
-| Feld   | Typ         | Beschreibung                         |
-|--------|-------------|--------------------------------------|
-| upload | Bilddateien | 2 Fotos des LKW: links und rechts |
+| Feld  | Typ         | Beschreibung                     |
+|-------|-------------|----------------------------------|
+| image | Bilddateien | 1 Foto des LKW |
 
 
 Erlaubte Dateiformate: jpg, jpeg, png
@@ -28,7 +28,33 @@ Verzeichnis der gespeicherten Dateien: ./Api/images/
 **Response 200: Erfolg**
 ```json
 {
-    "string":     correct/incorrect
+    "result":     true
+}
+```
+**Response 400: Fehlerhafte Anfrage**
+```json
+{
+    "errors.Image[0]": "Ungültiges Dateiformat. Erlaubte Formate: JPG, PNG."
+}
+```
+Mögliche Fehlermeldungen:
+- "Ungültiges Dateiformat. Erlaubte Formate: JPG, PNG."
+- "Die Datei ist zu groß. Maximum: 10 MB."
+- "Die Datei ist leer."
+
+**Response 500: Interner Fehler** (folgt)
+```json
+{
+    "errors": "Interner Serverfehler."
 }
 ```
 
+---
+
+### Response DTO
+
+| Feld        | Typ    | Beschreibung                 |
+|-------------|--------|------------------------------|
+| label       | bool   | Positionswert true/false     |
+| description | string | Positionswert lesbar machen  |
+| message     | string | Beschreibung des Ergebnisses |

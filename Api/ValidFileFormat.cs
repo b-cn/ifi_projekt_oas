@@ -31,12 +31,12 @@ public sealed class ValidFile : ValidationAttribute
         if (!validFormats.Any(x => fileExtension.Contains(x)))
         {
 
-            return new ValidationResult("Unterstützte Formate: jpg, jpeg, png");
+            return new ValidationResult("Ungültiges Dateiformat. Erlaubte Formate: JPG, PNG.");
         }
         
         if (image.Length > fileSizeLimit)
         {
-            return new ValidationResult("Die Datei darf nicht größer als 10 MB sein.");
+            return new ValidationResult("Die Datei ist zu groß. Maximum: 10 MB.");
         }
 
         byte[] headerBytes = new byte[8];
@@ -50,7 +50,7 @@ public sealed class ValidFile : ValidationAttribute
 
         if (!isValidSignature)
         {
-            return new ValidationResult("Das Dateiformat wird nicht unterstützt.");
+            return new ValidationResult("Ungültiges Dateiformat. Erlaubte Formate: JPG, PNG.");
         } 
         
         return ValidationResult.Success;
