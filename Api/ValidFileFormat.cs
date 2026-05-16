@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Runtime.InteropServices;
 
 namespace Api;
 
@@ -24,19 +23,20 @@ public sealed class ValidFile : ValidationAttribute
         
         if (image.Length == 0)
         {
-            return new ValidationResult("Die Datei ist leer");
+            return new ValidationResult("Die Datei ist leer.");
         }
 
         var fileExtension = Path.GetExtension(image.FileName).ToLower(); 
-        //Console.WriteLine(fileExtension);
+
         if (!validFormats.Any(x => fileExtension.Contains(x)))
         {
 
-            return new ValidationResult("Gültige Formate: nur jpg, jpeg und png");
+            return new ValidationResult("Unterstützte Formate: jpg, jpeg, png");
         }
+        
         if (image.Length > fileSizeLimit)
         {
-            return new ValidationResult("Dateigröße darf 10 MB nicht überschreiten");
+            return new ValidationResult("Die Datei darf nicht größer als 10 MB sein.");
         }
 
         byte[] headerBytes = new byte[8];
