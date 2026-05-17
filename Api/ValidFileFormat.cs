@@ -31,7 +31,7 @@ public sealed class ValidFile : ValidationAttribute
         if (!validFormats.Any(x => fileExtension.Contains(x)))
         {
 
-            return new ValidationResult("Ungültiges Dateiformat. Erlaubte Formate: JPG, PNG.");
+            return new ValidationResult("Ungültiges Dateiformat. Erlaubte Formate: JPG, JPEG, PNG.");
         }
         
         if (image.Length > fileSizeLimit)
