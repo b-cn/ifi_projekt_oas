@@ -1,12 +1,17 @@
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Api;
 
 public class AiService
 {
+
+   private string CheckOsForPythonCommand()
+   {
+      return OperatingSystem.IsMacOS() ? "python3" : "python";
+   }   
+   
    public async Task<IResult> ProcessImages(ClientInfoDTO upload)
    {
       //Speicherung der Bilder 
@@ -34,9 +39,11 @@ public class AiService
 
    public async Task<ResponseDTO> AnalysePosition(string imagePath)
    {
+      string pyFileName = CheckOsForPythonCommand();
+      
       var startInfo = new ProcessStartInfo()
       {
-         FileName = "python",
+         FileName = pyFileName,
          Arguments = $"../app/predict.py \"{imagePath}\"",
          UseShellExecute = false,
          RedirectStandardOutput = true,
