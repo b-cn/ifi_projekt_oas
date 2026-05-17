@@ -51,7 +51,6 @@ document.addEventListener("DOMContentLoaded", function () {
         positionBox.style.color = "red";
 
       }
-      positionBox.style.color = "green";
       positionBox.innerText = "Position: " + dtoResult.description;
   
       //finalBox.innerText = dtoResult.label.toString();
