@@ -8,7 +8,7 @@ http://localhost:5129
 ## Endpunkte
 
 ### POST /analyse
-Prüft zwei Bilder eines LKW auf korrekte Positionierung am Wiegeplatz.
+Prüft ein bzw. zwei Bild/er eines LKW auf korrekte Positionierung am Wiegeplatz.
 
 **Request**
 
@@ -16,12 +16,12 @@ Content-Type: multipart/form-data
 
 | Feld  | Typ         | Beschreibung                     |
 |-------|-------------|----------------------------------|
-| image | Bilddateien | 1 Foto des LKW |
+| image | Bilddatei   | 1 Foto des LKW |
 
 
 Erlaubte Dateiformate: jpg, jpeg, png
 
-Maximale Dateigröße: **5** MB pro Bild
+Maximale Dateigröße: **10** MB pro Bild
 
 Verzeichnis der gespeicherten Dateien: ./Api/images/
 
@@ -34,11 +34,11 @@ Verzeichnis der gespeicherten Dateien: ./Api/images/
 **Response 400: Fehlerhafte Anfrage**
 ```json
 {
-    "errors.Image[0]": "Ungültiges Dateiformat. Erlaubte Formate: JPG, PNG."
+    "errors.Image[0]": "Ungültiges Dateiformat. Erlaubte Formate: JPG, JPEG, PNG."
 }
 ```
 Mögliche Fehlermeldungen:
-- "Ungültiges Dateiformat. Erlaubte Formate: JPG, PNG."
+- "Ungültiges Dateiformat. Erlaubte Formate: JPG, JPEG, PNG."
 - "Die Datei ist zu groß. Maximum: 10 MB."
 - "Die Datei ist leer."
 
