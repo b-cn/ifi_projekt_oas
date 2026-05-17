@@ -14,9 +14,9 @@ Prüft ein bzw. zwei Bild/er eines LKW auf korrekte Positionierung am Wiegeplatz
 
 Content-Type: multipart/form-data
 
-| Feld  | Typ       | Beschreibung                     |
-|-------|-----------|----------------------------------|
-| image | Bilddatei | 1 Foto des LKW |
+| Feld  | Typ         | Beschreibung                     |
+|-------|-------------|----------------------------------|
+| image | Bilddatei   | 1 Foto des LKW |
 
 
 Erlaubte Dateiformate: jpg, jpeg, png

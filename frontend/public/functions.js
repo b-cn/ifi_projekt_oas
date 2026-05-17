@@ -42,7 +42,15 @@ document.addEventListener("DOMContentLoaded", function () {
       }
   
       const dtoResult = await response.json();
-      positionBox.style.color = "green";
+
+      if(dtoResult.label )
+      {
+        positionBox.style.color = "green";
+
+      }else{
+        positionBox.style.color = "red";
+
+      }
       positionBox.innerText = "Position: " + dtoResult.description;
   
       //finalBox.innerText = dtoResult.label.toString();
