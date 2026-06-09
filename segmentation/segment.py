@@ -1,7 +1,7 @@
 # pip install ultralytics supervision opencv-python numpy matplotlib
 # pip install git+https://github.com/facebookresearch/sam2.git
 # wget https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt
-# bild truck.jpg muss im root-verzeichnis sein
+# bild truck.jpg muss im verzeichnis segmentation sein
 
 
 import cv2
@@ -32,7 +32,6 @@ def line_y_at_x(x, p1, p2):
     x2, y2 = p2
     slope = (y2 - y1) / (x2 - x1)
     return y1 + slope * (x - x1)
-
 
 def check_mask_vs_line(mask, p1, p2):
     """
