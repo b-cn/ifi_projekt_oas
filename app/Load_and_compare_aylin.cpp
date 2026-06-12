@@ -7,7 +7,7 @@ using namespace std;
 int main()
 {
     // Modell laden
-    cv::dnn::Net net = cv::dnn::readNet("model.onnx"); // Platzhaltername
+    cv::dnn::Net net = cv::dnn::readNet("model/best.onnx"); // Platzhaltername
 
     if (net.empty())
     {
