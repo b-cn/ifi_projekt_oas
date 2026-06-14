@@ -10,12 +10,15 @@ IMAGE_PATH    = "truck.jpg"
 OUTPUT_PATH   = "output_truck_mask.jpg"
 
 # ── COCO Datensatz Klassenliste aus coco.yaml
-TRUCK_CLASSES  = {7: "truck", 5: "bus", 2: "car"}
+TRUCK_CLASSES  = {7: "truck", 5: "bus"}
 CONF_THRESHOLD = 0.3
 
 # ── x,y fuer waagengrenze
-LINE_P1 = (97, 69)
-LINE_P2 = (311, 480)
+#LINE_P1 = (97, 69)
+LINE_P1 = (78, 59)
+#LINE_P2 = (311, 480)
+LINE_P2 = (190, 436)
+
 # ─────────────────────────────────────────────────────────────
 
 def line_y_at_x(x, p1, p2):
@@ -31,10 +34,12 @@ def check_mask_vs_line(mask, p1, p2):
     if len(xs) == 0:
         return None
 
+    #only check lower 40% of mask
     y_min, y_max = ys.min(), ys.max()
     mid_y = y_min + (y_max - y_min) * 0.6
     bottom_half = ys >= mid_y
 
+    #
     xs_bottom = xs[bottom_half]
     ys_bottom = ys[bottom_half]
 
@@ -78,8 +83,8 @@ def draw_results(image_bgr, detections):
         colored[mask] = mask_color
         overlay = cv2.addWeighted(overlay, 1.0, colored, 0.45, 0)
 
-        x1, y1, x2, y2 = det["bbox"]
-        cv2.rectangle(overlay, (x1, y1), (x2, y2), mask_color, 2)
+        # x1, y1, x2, y2 = det["bbox"]
+        # cv2.rectangle(overlay, (x1, y1), (x2, y2), mask_color, 2)
 
     draw_line(overlay, LINE_P1, LINE_P2)
     return overlay
@@ -95,27 +100,28 @@ if __name__ == "__main__":
     results = yolo(image_bgr, conf=CONF_THRESHOLD, verbose=False)[0]
 
     detections = []
-    for i, box in enumerate(results.boxes):
-        cls_id = int(box.cls[0])
+    for i, box_name in enumerate(results.boxes):
+        cls_id = int(box_name.cls[0])
         if cls_id not in TRUCK_CLASSES:
             continue
 
         mask_raw = results.masks.data[i].cpu().numpy()  # float32, 0.0/1.0
-        mask     = mask_raw.astype(bool)
+        mask = mask_raw.astype(bool)
 
         # Resize mask to image size -YOLO returns downscaled masks
         h, w = image_bgr.shape[:2]
         mask = cv2.resize(mask.astype(np.uint8), (w, h),
                           interpolation=cv2.INTER_NEAREST).astype(bool)
 
-        x1, y1, x2, y2 = [int(v) for v in box.xyxy[0].tolist()]
+        #x1, y1, x2, y2 = [int(v) for v in box_name.xyxy[0].tolist()]
+
         line_res = check_mask_vs_line(mask, LINE_P1, LINE_P2)
 
         detections.append({
             "mask":    mask,
-            "bbox":    (x1, y1, x2, y2),
+            #"bbox":    (x1, y1, x2, y2),
             "label":   TRUCK_CLASSES[cls_id],
-            "conf":    float(box.conf[0]),
+            "conf":    float(box_name.conf[0]),
             "line_res": line_res,
         })
 
@@ -129,7 +135,7 @@ if __name__ == "__main__":
                 print("  ✅  Vehicle is clear of the line")
 
     if not detections:
-        print("No trucks detected. Try lowering CONF_THRESHOLD.")
+        print("No trucks detected.")
     else:
         result_img = draw_results(image_bgr, detections)
         cv2.imwrite(OUTPUT_PATH, result_img)
