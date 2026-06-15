@@ -32,7 +32,7 @@ cv::Mat preprocessImage(const std::string& imagePath, int targetSize = 640) {
     */
 }
 int main() {
-    cv::Mat blob = preprocessImage("test.jpg");
+    cv::Mat blob = preprocessImage("../test.jpg");
 
     if (blob.empty()) {
         std::cout << "Preprocessing fehlgeschlagen" << std::endl;

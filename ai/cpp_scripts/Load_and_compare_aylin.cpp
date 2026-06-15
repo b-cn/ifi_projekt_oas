@@ -7,8 +7,9 @@ using namespace std;
 int main()
 {
     // Modell laden
+    cout << "Lade Modell..." << endl;
     cv::dnn::Net net = cv::dnn::readNet("model/best.onnx"); // Platzhaltername
-
+    cout <<"Modell sollte da sein" << endl;
     if (net.empty())
     {
         cout << "Modell could not run" << endl;
@@ -16,7 +17,7 @@ int main()
     }
 
     // Bild laden
-    cv::Mat image = cv::imread("test.jpg"); // nur ein Testbild
+    cv::Mat image = cv::imread("../lkw2.jpg"); // nur ein Testbild
 
     // Bild vorbereiten (YOLO typische maße)
     cv::Mat blob = cv::dnn::blobFromImage(
