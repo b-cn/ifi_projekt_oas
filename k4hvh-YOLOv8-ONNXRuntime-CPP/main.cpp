@@ -11,13 +11,13 @@
 
 int main()
 {
-    std::wstring modelPath = L"best.onnx";
+    std::wstring modelPath = L"../ai/model/best.onnx";
     const char* logid = "yolo_inference";
     const char* provider = "CPU"; // or "CUDA"
 
     YoloInferencer inferencer(modelPath, logid, provider);
 
-    std::string imagePath = "test.jpg"; // Replace with your image path
+    std::string imagePath = "test1.jpeg"; // Replace with your image path
     cv::Mat image = cv::imread(imagePath);
 
     if (image.empty()) {

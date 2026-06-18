@@ -10,9 +10,10 @@ YoloInferencer::YoloInferencer(std::wstring& modelPath, const char* logid, const
         sessionOptions.AppendExecutionProvider_CUDA(cudaOption);
     }
 
-    //vorher: session_ = Ort::Session(env_, modelPath.c_str(), sessionOptions);
-    std::string modelPathStr(modelPath.begin(), modelPath.end());
-    session_ = Ort::Session(env_, modelPathStr.c_str(), sessionOptions);
+    //vorher: 
+    session_ = Ort::Session(env_, modelPath.c_str(), sessionOptions);
+    //std::string modelPathStr(modelPath.begin(), modelPath.end());
+    //session_ = Ort::Session(env_, modelPathStr.c_str(), sessionOptions);
 
     // Aquire input names
     std::vector<Ort::AllocatedStringPtr> inputNodeNameAllocatedStrings;
