@@ -50,12 +50,14 @@ std::array<cv::Point2f, 4> draw_scale(const std::string& image_path) {
     while (true) {
         int key = cv::waitKey(0) & 0xFF; 
         if (key == 's' && scale.count == 4) { 
-            for (auto& p : scale.scale_points)     //auto wie var, & steht für referenz
-                std::cout << p.x << ", " << p.y << std::endl;  //konsolenausgabe 
+            for (int i = 0; i <= 3; i = i + 2) {
+                cv::Point2f p = scale.scale_points[i];
+                std::cout << p.x << ", " << p.y << std::endl;
+            }
             break;
         }
-        if (key == 'q' || key == 27) break; // q oder esc zum beenden
-    }  
+        if (key == 'q' || key == 27) break;
+    }
     return scale.scale_points; 
 }
 
@@ -65,6 +67,41 @@ int main(int argc, char* argv[])
         std::cerr << "Usage: " << argv[0] << " <image_path>" << std::endl;
         return 1;
     }
-    draw_scale(argv[1]);
-    return 0;
+
+    std::array<cv::Point2f, 4> points = draw_scale(argv[1]);
+
+
+    cv::FileStorage file("../data.json", cv::FileStorage::WRITE);
+
+    file << "coordinates" << "[";
+    for (int i = 0; i <= 3; i = i + 2){     //auto wie var, & steht für referenz, nimmt nur das 
+        file << "{";
+        file << "x" << points[i].x;
+        file << "y" << points[i].y;
+        file << "}";
+    }
+    file << "]";
+    file.release();
+    
+    std::cout << "Koordinaten gespeichert in data.json" << std::endl;
+
+    std::array<cv::Point2f, 2> pointsLoaded;
+    cv::FileStorage fileRead("../data.json", cv::FileStorage::READ);
+
+    cv:: FileNode coords = fileRead["coordinates"];
+
+    if (coords.isSeq()) {
+        for (int i = 0; i < (int)coords.size(); i++) {
+            cv::FileNode item = coords[i];
+            pointsLoaded[i].x = (float)item["x"];
+            pointsLoaded[i].y = (float)item["y"];
+        }
+    }
+    fileRead.release();
+    
+    std::cout << "geladene Koordinaten:" << std::endl;
+    for (int i = 0; i < 2; i++) {
+        std::cout << "Punkt " << i << ": (" << pointsLoaded[i].x << ", " << pointsLoaded[i].y << ")" << std::endl;
+    }   
+
 }
