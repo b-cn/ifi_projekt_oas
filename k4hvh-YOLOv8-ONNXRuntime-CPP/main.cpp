@@ -57,8 +57,8 @@ int main()
     /* 
     Wert Initialisierung
     W fuer Waage, P fuer Punkt
-    w1 = von json 0. wert paare
-    w2 = von json 1. wert paare
+    w1 = von json 1.. wert paare
+    w2 = von json 0. wert paare
     p1 = von code
     p2 =  px1 + width, py1 - height
     */
@@ -100,6 +100,7 @@ int main()
    std::cout << "wy1= " << wy1 << std::endl;
    std::cout << "wx2= " << wx2 << std::endl;
    std::cout << "wy2= " << wy2 << std::endl;
+
    responseObject response = responseObject(true, "LKW Position ist korrekt");
 
    if (px1<=wx1)
