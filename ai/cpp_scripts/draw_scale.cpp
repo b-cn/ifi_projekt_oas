@@ -42,8 +42,8 @@ std::array<cv::Point2f, 4> draw_scale(const std::string& image_path) {
     cv::setMouseCallback(scale.name, onMouse, &scale); //&scale: referenz auf scale struct übergeben
 
     cv::putText(scale.img, "q/esc: quit", {10, 30}, cv::FONT_HERSHEY_SIMPLEX, 0.5, {0, 0, 255}, 2); // anweisungen auf dem Bild anzeigen
-    cv::putText(scale.img, "Reihenfolge: oben rechts, oben links", {10, 60}, cv::FONT_HERSHEY_SIMPLEX, 0.3, {0, 0, 255}, 1); 
-    cv::putText(scale.img, "unten links, unten rechts", {10, 90}, cv::FONT_HERSHEY_SIMPLEX, 0.3, {0, 0, 255}, 1); 
+    cv::putText(scale.img, "Reihenfolge: oben links, oben rechts", {10, 60}, cv::FONT_HERSHEY_SIMPLEX, 0.3, {0, 0, 255}, 1); 
+    cv::putText(scale.img, "unten rechts, unten links", {10, 90}, cv::FONT_HERSHEY_SIMPLEX, 0.3, {0, 0, 255}, 1); 
 
     cv::imshow(scale.name, scale.img); 
 
