@@ -17,8 +17,16 @@ void onMouse(int event, int x, int y, int, void* userdata)
     if (event != cv::EVENT_LBUTTONDOWN || scale->count >= 4) return; //nur auf linksklick reagieren und maximal 4 Punkte zulassen
     
     scale->scale_points[scale->count++] = cv::Point2f(x, y); 
-    cv::circle(scale->img, {x, y}, 6, {0, 0, 255}, -1); // unkt auf bild malen
-    
+    cv::circle(scale->img, {x, y}, 6, {0, 200, 255}, -1); // punkt auf bild malen
+
+    if (scale->count > 1) {
+        cv::line(scale->img, scale->scale_points[scale->count - 2], scale->scale_points[scale->count - 1], {0, 200, 255}, 2);
+    }
+    if (scale->count == 4) {
+        cv::line(scale->img, scale->scale_points[3], scale->scale_points[0], {0, 200, 255}, 2); 
+        cv::putText(scale->img, "Druecke 's' zum Speichern", {10, scale->img.rows - 20}, cv::FONT_HERSHEY_SIMPLEX, 0.5, {0, 255, 0}, 2);
+    } //reset taste todo
+
     cv::imshow(scale->name, scale->img);  //Bild aktualisieren        
 }
 
@@ -31,10 +39,10 @@ std::array<cv::Point2f, 4> draw_scale(const std::string& image_path) {
     }
 
     cv::namedWindow(scale.name);
-    cv::setMouseCallback(scale.name, onMouse, &scale); //&state referenz auf state struct übergeben
+    cv::setMouseCallback(scale.name, onMouse, &scale); //&scale: referenz auf scale struct übergeben
 
-    cv::putText(scale.img, "s: save, q/esc: quit", {10, 30}, cv::FONT_HERSHEY_SIMPLEX, 0.5, {0, 0, 255}, 2); // anweisungen auf dem Bild anzeigen
-    cv::putText(scale.img, "oben rechts, oben links", {10, 60}, cv::FONT_HERSHEY_SIMPLEX, 0.3, {0, 0, 255}, 1); 
+    cv::putText(scale.img, "q/esc: quit", {10, 30}, cv::FONT_HERSHEY_SIMPLEX, 0.5, {0, 0, 255}, 2); // anweisungen auf dem Bild anzeigen
+    cv::putText(scale.img, "Reihenfolge: oben rechts, oben links", {10, 60}, cv::FONT_HERSHEY_SIMPLEX, 0.3, {0, 0, 255}, 1); 
     cv::putText(scale.img, "unten links, unten rechts", {10, 90}, cv::FONT_HERSHEY_SIMPLEX, 0.3, {0, 0, 255}, 1); 
 
     cv::imshow(scale.name, scale.img); 
