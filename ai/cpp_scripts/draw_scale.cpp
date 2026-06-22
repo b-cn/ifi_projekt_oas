@@ -74,7 +74,7 @@ int main(int argc, char* argv[])
     cv::FileStorage file("../data.json", cv::FileStorage::WRITE);
 
     file << "coordinates" << "[";
-    for (int i = 0; i <= 3; i = i + 2){     //auto wie var, & steht für referenz, nimmt nur das 
+    for (int i = 0; i <= 3; i = i + 2){   
         file << "{";
         file << "x" << points[i].x;
         file << "y" << points[i].y;
@@ -84,24 +84,5 @@ int main(int argc, char* argv[])
     file.release();
     
     std::cout << "Koordinaten gespeichert in data.json" << std::endl;
-
-    std::array<cv::Point2f, 2> pointsLoaded;
-    cv::FileStorage fileRead("../data.json", cv::FileStorage::READ);
-
-    cv:: FileNode coords = fileRead["coordinates"];
-
-    if (coords.isSeq()) {
-        for (int i = 0; i < (int)coords.size(); i++) {
-            cv::FileNode item = coords[i];
-            pointsLoaded[i].x = (float)item["x"];
-            pointsLoaded[i].y = (float)item["y"];
-        }
-    }
-    fileRead.release();
-    
-    std::cout << "geladene Koordinaten:" << std::endl;
-    for (int i = 0; i < 2; i++) {
-        std::cout << "Punkt " << i << ": (" << pointsLoaded[i].x << ", " << pointsLoaded[i].y << ")" << std::endl;
-    }   
-
+    return 0; 
 }

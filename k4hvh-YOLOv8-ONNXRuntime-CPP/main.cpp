@@ -73,10 +73,10 @@ int main(int argc, char* argv[])
     p1 = von code
     p2 =  px1 + width, py1 - height
     */
-    float wx1 = pointsLoaded[1].x;
-    float wy1 = pointsLoaded[1].y;
-    float wx2 = pointsLoaded[0].x;
-    float wy2 = pointsLoaded[0].y;
+    float wx1 = pointsLoaded[0].x;
+    float wy1 = pointsLoaded[0].y;
+    float wx2 = pointsLoaded[1].x;
+    float wy2 = pointsLoaded[1].y;
 
     float px1;
     float py1;
@@ -92,7 +92,7 @@ int main(int argc, char* argv[])
         px1 = detection.box.x;
         py1 = detection.box.y;
         px2 = px1 + detection.box.width;
-        py2 = py1 - detection.box.height;
+        py2 = py1 + detection.box.height;
     }
 
     cv::imshow("output", image);
@@ -101,9 +101,9 @@ int main(int argc, char* argv[])
     /*
     Berechnung zu prüfen ob LKW innerhalb Waage ist
     px1 > wx1
-    py1 < wy1
+    py1 > wy1
     px2 < wx2
-    py2 > wy2
+    py2 < wy2
     */
     std::cout << "px1= " << px1 << std::endl;
     std::cout << "py1= " << py1 << std::endl;
@@ -123,7 +123,7 @@ int main(int argc, char* argv[])
         response.result = false;
         response.message = "LKW muss mehr nach vorne";
     }
-    else if (py1 >= wy1)
+    else if (py1 <= wy1)
     {
         response.result = false;
         response.message = "LKW muss mehr nach rechts";
@@ -133,7 +133,7 @@ int main(int argc, char* argv[])
         response.result = false;
         response.message = "LKW muss mehr nach hinten";
     }
-    else if (py2 <= wy2)
+    else if (py2 >= wy2)
     {
         response.result = false;
         response.message = "LKW muss mehr nach links";
