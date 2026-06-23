@@ -6,6 +6,12 @@ namespace Api;
 
 public class AiService
 {
+
+   private string CheckOs()
+   {
+      return OperatingSystem.IsMacOS() ? "app" : "main.exe";
+   }   
+
    
    public async Task<IResult> ProcessImages(ClientInfoDTO upload)
    {
@@ -33,7 +39,8 @@ public class AiService
 
    public async Task<ResponseDTO> AnalysePosition(string imagePath)
    {
-      var exePath = "../k4hvh-YOLOv8-ONNXRuntime-CPP/main.exe";      
+      string appName = CheckOs();
+      var exePath = $"../k4hvh-YOLOv8-ONNXRuntime-CPP/{appName}";      
       var startInfo = new ProcessStartInfo()
       {
          FileName = exePath,
