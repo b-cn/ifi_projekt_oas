@@ -12,15 +12,11 @@
 // Additionally, I removed all but Detection tasks, as this was whats important to me :)
 
 // Variablen als public gesetzt damit man darauf zugreifen kann, wahrscheinlich kein Best Practice
-class responseObject
+struct responseObject
 {
-public:
     bool result;
-
-public:
     std::string message;
 
-public:
     responseObject(bool result, std::string message)
     {
         this->result = result;
