@@ -57,8 +57,15 @@ int main(int argc, char* argv[])
     std::vector<Detection> detections = inferencer.infer(image, 0.1f, 0.5f);
 
     // Waage Koordinaten von JSON Datei auslesen
+    std::filesystem::path jsonPath("../ai/data.json");
+
+    if (!std::filesystem::exists(jsonPath) || std::filesystem::file_size(jsonPath) == 0) {
+        std::cerr << "JSON-Datei mit Waagenkoordinaten existiert nicht oder ist leer" << std::endl;
+        return -1;
+    }
+
     std::array<cv::Point2f, 2> pointsLoaded;
-    cv::FileStorage fileRead("../ai/data.json", cv::FileStorage::READ);
+    cv::FileStorage fileRead(jsonPath, cv::FileStorage::READ);
 
     if (!fileRead.isOpened()) {
         std::cerr << "Die JSON-Datei konnte nicht geöffnet werden" << std::endl;
