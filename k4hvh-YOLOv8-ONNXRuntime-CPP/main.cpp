@@ -46,14 +46,14 @@ int main(int argc, char* argv[])
     int new_width = 640;
     int new_height = 480;
  
-    // Create an empty Mat object for the resized image
+/*     // Create an empty Mat object for the resized image
     cv::Mat resized_image;
  
     // Resize the image
     cv::resize(image, resized_image, cv::Size(new_width, new_height));
 
     image = resized_image;
-
+ */
     std::vector<Detection> detections = inferencer.infer(image, 0.1f, 0.5f);
 
     // Waage Koordinaten von JSON Datei auslesen
@@ -61,6 +61,12 @@ int main(int argc, char* argv[])
     cv::FileStorage fileRead("../ai/data.json", cv::FileStorage::READ);
 
     cv::FileNode coords = fileRead["coordinates"];
+
+    if (coords.empty() || !coords.isSeq() || coords.size() != 2)
+    {
+        std::cerr << "Fehlerhafte JSON-Datei, Koordinaten konnten nicht geladen werden" << std::endl;
+        return -1;
+    }
 
     if (coords.isSeq())
     {

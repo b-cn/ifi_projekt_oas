@@ -153,14 +153,14 @@ private:
         dh /= 2.0f;
 
         //cv::Mat outImage;
-        if (shape.width != newUnpad[0] || shape.height != newUnpad[1])
-        {
-            cv::resize(image, outimage, cv::Size(newUnpad[0], newUnpad[1]));
-        }
-        else
-        {
-            outimage = image.clone();
-        }
+        // if (shape.width != newUnpad[0] || shape.height != newUnpad[1])
+        // {
+        //     cv::resize(image, outimage, cv::Size(newUnpad[0], newUnpad[1]));
+        // }
+        // else
+        // {
+            outimage = image.clone(); //output-bild gleiche größe wie yolo-input, s. engine.cpp 142
+        // }
 
         int top = static_cast<int>(std::round(dh - 0.1f));
         int bottom = static_cast<int>(std::round(dh + 0.1f));
