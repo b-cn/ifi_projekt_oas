@@ -37,6 +37,16 @@ std::array<cv::Point2f, 4> draw_scale(const std::string& image_path) {
         std::cerr << "Fehler beim Laden des Bildes: " << image_path << std::endl;
         return {};
     }
+    int new_width = 640;
+    int new_height = 480;
+ 
+    // Create an empty Mat object for the resized image
+    cv::Mat resized_image;
+ 
+    // Resize the image
+    cv::resize(scale.img, resized_image, cv::Size(new_width, new_height));
+
+    scale.img = resized_image;
 
     cv::namedWindow(scale.name);
     cv::setMouseCallback(scale.name, onMouse, &scale); //&scale: referenz auf scale struct übergeben
