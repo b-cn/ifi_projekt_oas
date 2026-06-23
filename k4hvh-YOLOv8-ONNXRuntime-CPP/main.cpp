@@ -67,8 +67,7 @@ int main(int argc, char* argv[])
         std::cerr << "Fehlerhafte JSON-Datei, Koordinaten konnten nicht geladen werden" << std::endl;
         return -1;
     }
-
-    if (coords.isSeq())
+    else 
     {
         for (int i = 0; i < (int)coords.size(); i++)
         {
