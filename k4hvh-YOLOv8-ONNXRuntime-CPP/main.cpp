@@ -60,6 +60,11 @@ int main(int argc, char* argv[])
     std::array<cv::Point2f, 2> pointsLoaded;
     cv::FileStorage fileRead("../ai/data.json", cv::FileStorage::READ);
 
+    if (!fileRead.isOpened()) {
+        std::cerr << "Die JSON-Datei konnte nicht geöffnet werden" << std::endl;
+        return -1;
+    }
+
     cv::FileNode coords = fileRead["coordinates"];
 
     if (coords.empty() || !coords.isSeq() || coords.size() != 2)
