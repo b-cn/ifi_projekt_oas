@@ -160,6 +160,8 @@ int main(int argc, char* argv[])
     }
     nlohmann::json jsonResponse;
     jsonResponse["result"] = response.result;
+    jsonResponse["message"] = response.message;
+
     std::cout << jsonResponse.dump() << std::endl;
 
     return 0;

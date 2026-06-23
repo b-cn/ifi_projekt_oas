@@ -6,11 +6,6 @@ namespace Api;
 
 public class AiService
 {
-
-   private string CheckOsForPythonCommand()
-   {
-      return OperatingSystem.IsMacOS() ? "python3" : "python";
-   }   
    
    public async Task<IResult> ProcessImages(ClientInfoDTO upload)
    {
@@ -32,22 +27,20 @@ public class AiService
          await upload.Image.CopyToAsync(fileStream);
          await fileStream.FlushAsync(); //stellt sicher, dass die Datei vollständig geschrieben ist, bevor die KI Verarbeitung startet
       }
-
       var verdict = await AnalysePosition(fullPath);
       return Results.Ok(verdict);
    }
 
    public async Task<ResponseDTO> AnalysePosition(string imagePath)
    {
-      string pyFileName = CheckOsForPythonCommand();
-      
+      var exePath = "../k4hvh-YOLOv8-ONNXRuntime-CPP/main.exe";      
       var startInfo = new ProcessStartInfo()
       {
-         FileName = pyFileName,
-         Arguments = $"../app/predict.py \"{imagePath}\"",
+         FileName = exePath,
+         Arguments = $" \"{imagePath}\"",
          UseShellExecute = false,
          RedirectStandardOutput = true,
-         RedirectStandardError = true,
+         RedirectStandardError = true, 
          CreateNoWindow = true
       };
 
@@ -81,7 +74,7 @@ public class AiService
          }
          else
          {
-            message = "Der LKW ist nicht korrekt geparkt, bitte umparken!";
+            message = analysisResult.Message;
             description = "Inkorrekt";
 
          }
@@ -101,8 +94,8 @@ public class AiService
    }
 
    private record AiResult(
-      [property: JsonPropertyName("result")] bool Label
-      //[property: JsonPropertyName("confidence")] double Confidence
+      [property: JsonPropertyName("result")] bool Label,
+      [property: JsonPropertyName("message")] String Message
    );
 
 }
