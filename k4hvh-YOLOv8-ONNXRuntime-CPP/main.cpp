@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <vector>
 #include <string>
+#include <nlohmann/json.hpp>
 
 // Basically everything has been stolen from https://github.com/FourierMourier/yolov8-onnx-cpp
 // I've just reformatted and simplified everything for this project
@@ -86,9 +87,9 @@ int main(int argc, char* argv[])
     for (const auto &detection : detections)
     {
         cv::rectangle(image, detection.box, cv::Scalar(0, 255, 0), 2);
-        std::cout << "Detection: Class=" << detection.class_id << ", Confidence=" << detection.confidence
-                  << ", x=" << detection.box.x << ", y=" << detection.box.y
-                  << ", width=" << detection.box.width << ", height=" << detection.box.height << std::endl;
+        //std::cout << "Detection: Class=" << detection.class_id << ", Confidence=" << detection.confidence
+             //     << ", x=" << detection.box.x << ", y=" << detection.box.y
+             //     << ", width=" << detection.box.width << ", height=" << detection.box.height << std::endl;
         px1 = detection.box.x;
         py1 = detection.box.y;
         px2 = px1 + detection.box.width;
@@ -104,7 +105,7 @@ int main(int argc, char* argv[])
     py1 > wy1
     px2 < wx2
     py2 < wy2
-    */
+    
     std::cout << "px1= " << px1 << std::endl;
     std::cout << "py1= " << py1 << std::endl;
     std::cout << "px2= " << px2 << std::endl;
@@ -113,7 +114,7 @@ int main(int argc, char* argv[])
     std::cout << "wy1= " << wy1 << std::endl;
     std::cout << "wx2= " << wx2 << std::endl;
     std::cout << "wy2= " << wy2 << std::endl;
-
+    */
     // Initialisiert mit Happy Path Rückgabe
     responseObject response = responseObject(true, "LKW Position ist korrekt");
 
@@ -139,8 +140,8 @@ int main(int argc, char* argv[])
         response.message = "LKW muss mehr nach links";
     }
 
-    std::cout << "Result: " << std::boolalpha << response.result << std::endl;
-    std::cout << "Message: " << response.message << std::endl;
+    // std::cout << "Result: " << std::boolalpha << response.result << std::endl;
+    // std::cout << "Message: " << response.message << std::endl;
     // create output directory and save annotated image instead of showing it
     //saves the output in directory name outputs, with the same name as the input image but with _out appended to the name
     try {
@@ -150,13 +151,16 @@ int main(int argc, char* argv[])
         std::string outName = inPath.stem().string() + std::string("_out.jpg");
         std::filesystem::path outPath = outDir / outName;
         if (cv::imwrite(outPath.string(), image)) {
-            std::cout << "Saved annotated image to: " << outPath.string() << std::endl;
+            //std::cout << "Saved annotated image to: " << outPath.string() << std::endl;
         } else {
-            std::cerr << "Failed to save annotated image to: " << outPath.string() << std::endl;
+            //std::cerr << "Failed to save annotated image to: " << outPath.string() << std::endl;
         }
     } catch (const std::exception& e) {
-        std::cerr << "Error saving output image: " << e.what() << std::endl;
+        //std::cerr << "Error saving output image: " << e.what() << std::endl;
     }
+    nlohmann::json jsonResponse;
+    jsonResponse["result"] = response.result;
+    std::cout << jsonResponse.dump() << std::endl;
 
     return 0;
 }

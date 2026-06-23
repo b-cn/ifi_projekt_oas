@@ -102,9 +102,9 @@ YoloInferencer::YoloInferencer(std::wstring& modelPath, const char* logid, const
     if (names_item != metadata.end()) {
         // parse it and convert to int iterable
         std::unordered_map<int, std::string> names = parseNames(names_item->second);
-        std::cout << "***Names from metadata***" << std::endl;
+        //std::cout << "***Names from metadata***" << std::endl;
         for (const auto& pair : names) {
-            std::cout << "Key: " << pair.first << ", Value: " << pair.second << std::endl;
+            //std::cout << "Key: " << pair.first << ", Value: " << pair.second << std::endl;
         }
         // set it here:
         if (names_.empty()) {
@@ -112,7 +112,7 @@ YoloInferencer::YoloInferencer(std::wstring& modelPath, const char* logid, const
         }
     }
     else {
-        std::cerr << "Warning: Cannot get names value from metadata" << std::endl;
+        //std::cerr << "Warning: Cannot get names value from metadata" << std::endl;
     }
 
     // Determine the task (We want detect)
