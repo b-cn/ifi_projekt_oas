@@ -58,14 +58,13 @@ int main(int argc, char* argv[])
 
     // Waage Koordinaten von JSON Datei auslesen
     std::filesystem::path jsonPath("../ai/data.json");
-
     if (!std::filesystem::exists(jsonPath) || std::filesystem::file_size(jsonPath) == 0) {
         std::cerr << "JSON-Datei mit Waagenkoordinaten existiert nicht oder ist leer" << std::endl;
         return -1;
     }
 
     std::array<cv::Point2f, 2> pointsLoaded;
-    cv::FileStorage fileRead(jsonPath, cv::FileStorage::READ);
+    cv::FileStorage fileRead(jsonPath.string(), cv::FileStorage::READ);
 
     if (!fileRead.isOpened()) {
         std::cerr << "Die JSON-Datei konnte nicht geöffnet werden" << std::endl;
@@ -120,8 +119,8 @@ int main(int argc, char* argv[])
         py2 = py1 + detection.box.height;
     }
 
-    cv::imshow("output", image);
-    cv::waitKey(0);
+    //cv::imshow("output", image);
+    //cv::waitKey(0);
 
     /*
     Berechnung zu prüfen ob LKW innerhalb Waage ist
