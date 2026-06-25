@@ -17,6 +17,7 @@ public:
     YoloInferencer(std::wstring& modelPath, const char* logid, const char* provider);
     ~YoloInferencer();
     std::vector<Detection> infer(cv::Mat& frame, float conf_threshold, float iou_threshold);
+    cv::Mat getLetterboxedFrame() const { return letterboxedFrame_; }
 
 private:
     std::vector<Ort::Value> preprocess(cv::Mat& frame);
@@ -46,7 +47,11 @@ private:
     std::vector<float> inputTensorValues_;
 
     cv::Size cvSize_;
-    cv::Size rawImgSize_;
+    //cv::Size rawImgSize_;
+
+
+    cv::Mat letterboxedFrame_;
+    
 
     // Helper functions, These were stolen and modified from https://github.com/FourierMourier/yolov8-onnx-cpp
     // Same with pretty much everything else
@@ -152,15 +157,15 @@ private:
         dw /= 2.0f;
         dh /= 2.0f;
 
-        //cv::Mat outImage;
-        // if (shape.width != newUnpad[0] || shape.height != newUnpad[1])
-        // {
-        //     cv::resize(image, outimage, cv::Size(newUnpad[0], newUnpad[1]));
-        // }
-        // else
-        // {
-            outimage = image.clone(); //output-bild gleiche größe wie yolo-input, s. engine.cpp 142
-        // }
+        cv::Mat outImage;
+        if (shape.width != newUnpad[0] || shape.height != newUnpad[1])
+        {
+            cv::resize(image, outimage, cv::Size(newUnpad[0], newUnpad[1]));
+        }
+        else
+        {
+            outimage = image.clone();
+        }
 
         int top = static_cast<int>(std::round(dh - 0.1f));
         int bottom = static_cast<int>(std::round(dh + 0.1f));
@@ -226,7 +231,7 @@ private:
         }
     }
 
-    cv::Rect_<float> scale_boxes(const cv::Size& img1_shape, cv::Rect_<float>& box, const cv::Size& img0_shape,
+/*     cv::Rect_<float> scale_boxes(const cv::Size& img1_shape, cv::Rect_<float>& box, const cv::Size& img0_shape,
         std::pair<float, cv::Point2f> ratio_pad = std::make_pair(-1.0f, cv::Point2f(-1.0f, -1.0f)), bool padding = true) {
 
         float gain, pad_x, pad_y;
@@ -260,5 +265,5 @@ private:
         clip_boxes(scaledCoords, img0_shape);
 
         return scaledCoords;
-    }
+    }*/
 };

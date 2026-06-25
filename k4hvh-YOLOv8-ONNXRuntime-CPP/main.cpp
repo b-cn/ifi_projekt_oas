@@ -42,19 +42,20 @@ int main(int argc, char* argv[])
         std::cerr << "Error: Unable to load: " << imagePath << "!" << std::endl;
         return -1;
     }
-
+/*
     int new_width = 640;
     int new_height = 480;
- 
-/*     // Create an empty Mat object for the resized image
-    cv::Mat resized_image;
- 
-    // Resize the image
-    cv::resize(image, resized_image, cv::Size(new_width, new_height));
 
-    image = resized_image;
- */
+         // Create an empty Mat object for the resized image
+        cv::Mat resized_image;
+
+        // Resize the image
+        cv::resize(image, resized_image, cv::Size(new_width, new_height));
+
+        image = resized_image;
+     */
     std::vector<Detection> detections = inferencer.infer(image, 0.1f, 0.5f);
+    cv::Mat outputImg = inferencer.getLetterboxedFrame();
 
     // Waage Koordinaten von JSON Datei auslesen
     std::filesystem::path jsonPath("../ai/data.json");
@@ -173,10 +174,13 @@ int main(int argc, char* argv[])
         std::filesystem::path inPath(imagePath);
         std::string outName = inPath.stem().string() + std::string("_out.jpg");
         std::filesystem::path outPath = outDir / outName;
-        if (cv::imwrite(outPath.string(), image)) {
-            //std::cout << "Saved annotated image to: " << outPath.string() << std::endl;
-        } else {
-            //std::cerr << "Failed to save annotated image to: " << outPath.string() << std::endl;
+        if (cv::imwrite(outPath.string(), outputImg))
+        {
+            // std::cout << "Saved annotated image to: " << outPath.string() << std::endl;
+        }
+        else
+        {
+            // std::cerr << "Failed to save annotated image to: " << outPath.string() << std::endl;
         }
     } catch (const std::exception& e) {
         //std::cerr << "Error saving output image: " << e.what() << std::endl;
