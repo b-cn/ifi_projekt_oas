@@ -7,29 +7,31 @@ import numpy as np
 from ultralytics import YOLO
 from mask_utils import check_mask_vs_line
 import json
+import os
 
 # ── Config
-#IMAGE_PATH    = "truck.jpg"
-OUTPUT_PATH   = "output_truck_mask.jpg"
-CALIB_FILE = "scale_line.json"
+# IMAGE_PATH    = "truck.jpg"
+OUTPUT_PATH = "output_truck_mask.jpg"
+CALIB_FILE = os.path.join(os.path.dirname(__file__), "scale_line.json")
 
 
 # ── COCO Datensatz Klassenliste aus coco.yaml
-TRUCK_CLASSES  = {7: "truck", 5: "bus"}
+TRUCK_CLASSES = {7: "truck", 5: "bus"}
 CONF_THRESHOLD = 0.3
 
 # ─────────────────────────────────────────────────────────────
 
 response_bool = True
 
+
 def draw_results(image_bgr, detections):
     overlay = image_bgr.copy()
 
     for det in detections:
-        mask     = det["mask"]
+        mask = det["mask"]
         line_res = det["line_res"]
 
-        crossing   = line_res and line_res["any_below"]
+        crossing = line_res and line_res["any_below"]
         mask_color = (0, 0, 200) if crossing else (0, 200, 0)
 
         colored = np.zeros_like(image_bgr)
@@ -40,6 +42,7 @@ def draw_results(image_bgr, detections):
         # cv2.rectangle(overlay, (x1, y1), (x2, y2), mask_color, 2)
     return overlay
 
+
 # ── Main ─────────────────────────────────────────────────────
 if __name__ == "__main__":
     image_bgr = cv2.imread(sys.argv[1])
@@ -49,15 +52,16 @@ if __name__ == "__main__":
 
     scale_points = data["scale"]
 
-    print(f"Loaded scale points: {scale_points}")
+    # print(f"Loaded scale points: {scale_points}")
 
-    print("Loading model...")
-    yolo = YOLO("yolov8l-seg.pt")   # automatischer download
+    # print("Loading model...")
+    yolo = YOLO("yolov8l-seg.pt")  # automatischer download
 
-    print("Running detection + segmentation...")
+    # print("Running detection + segmentation...")
     results = yolo(image_bgr, conf=CONF_THRESHOLD, verbose=False)[0]
 
     detections = []
+    response_bool = True
     for i, box_name in enumerate(results.boxes):
         cls_id = int(box_name.cls[0])
         if cls_id not in TRUCK_CLASSES:
@@ -68,39 +72,48 @@ if __name__ == "__main__":
 
         # Resize mask to image size -YOLO returns downscaled masks
         h, w = image_bgr.shape[:2]
-        mask = cv2.resize(mask.astype(np.uint8), (w, h),
-                          interpolation=cv2.INTER_NEAREST).astype(bool)
+        mask = cv2.resize(
+            mask.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST
+        ).astype(bool)
 
-        #x1, y1, x2, y2 = [int(v) for v in box_name.xyxy[0].tolist()]
+        # x1, y1, x2, y2 = [int(v) for v in box_name.xyxy[0].tolist()]
 
-        mask_uint8 = mask.astype('uint8')
+        mask_uint8 = mask.astype("uint8")
         line_res = check_mask_vs_line(mask_uint8, scale_points[0], scale_points[1])
 
-        detections.append({
-            "mask":    mask,
-            #"bbox":    (x1, y1, x2, y2),
-            "label":   TRUCK_CLASSES[cls_id],
-            "conf":    float(box_name.conf[0]),
-            "line_res": line_res,
-        })
+        detections.append(
+            {
+                "mask": mask,
+                # "bbox":    (x1, y1, x2, y2),
+                "label": TRUCK_CLASSES[cls_id],
+                "conf": float(box_name.conf[0]),
+                "line_res": line_res,
+            }
+        )
 
-        print(f"\nTruck {len(detections)} [{TRUCK_CLASSES[cls_id]}]:")
-        if line_res:
-            print(f"  Pixels below line : {line_res['pixels_below_line']} / {line_res['total_bottom_pixels']}")
-            print(f"  Ratio below       : {line_res['ratio_below']*100:.1f}%")
+        # print(f"\nTruck {len(detections)} [{TRUCK_CLASSES[cls_id]}]:")
+        # if line_res:
+        # print(f"  Pixels below line : {line_res['pixels_below_line']} / {line_res['total_bottom_pixels']}")
+        # print(f"  Ratio below       : {line_res['ratio_below']*100:.1f}%")
 
-            if line_res["any_below"]:
-                response_bool = False
-                print("  ⚠️  VEHICLE IS OVER THE LINE") #auskommenteirt später
-            else:
-                print("  ✅  Vehicle is clear of the line")
+        # if line_res["any_below"]:
+        # response_bool = False
+        # print("  ⚠️  VEHICLE IS OVER THE LINE") #auskommenteirt später
+        # else:
+        # response_bool = True
+        # print("  ✅  Vehicle is clear of the line")
+
+    if line_res and line_res["any_below"]:
+        response_bool = False
 
     if not detections:
-        print("No trucks detected.")
+        # print("No trucks detected.")
+        sys.exit(1)
     else:
         result_img = draw_results(image_bgr, detections)
         cv2.imwrite(OUTPUT_PATH, result_img)
-        print(f"\nSaved: {OUTPUT_PATH}")
+        # print(f"\nSaved: {OUTPUT_PATH}")
+        print(json.dumps({"result": response_bool}))
 
 
 """
