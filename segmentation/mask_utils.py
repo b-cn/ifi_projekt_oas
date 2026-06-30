@@ -2,8 +2,8 @@ import ctypes
 import numpy as np
 import os
 
-lib_path = os.path.join(os.path.dirname(__file__), "libmask_utils.so")  #Linux/mac
-# lib_path = os.path.join(os.path.dirname(__file__), "mask_utils.dll")  #Windows
+#lib_path = os.path.join(os.path.dirname(__file__), "libmask_utils.so")  #Linux/mac
+lib_path = os.path.join(os.path.dirname(__file__), "mask_utils.dll")  #Windows
 
 mask_utils_lib = ctypes.CDLL(lib_path)
 

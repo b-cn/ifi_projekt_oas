@@ -9,7 +9,7 @@ from mask_utils import check_mask_vs_line
 import json
 
 # ── Config
-IMAGE_PATH    = "truck.jpg"
+#IMAGE_PATH    = "truck.jpg"
 OUTPUT_PATH   = "output_truck_mask.jpg"
 CALIB_FILE = "scale_line.json"
 
@@ -91,7 +91,7 @@ if __name__ == "__main__":
 
             if line_res["any_below"]:
                 response_bool = False
-                print("  ⚠️  VEHICLE IS OVER THE LINE")
+                print("  ⚠️  VEHICLE IS OVER THE LINE") #auskommenteirt später
             else:
                 print("  ✅  Vehicle is clear of the line")
 

@@ -15,12 +15,11 @@ LineCheckResult check_mask_vs_line(const cv::Mat& mask, cv::Point p1, cv::Point 
 
 extern "C" {
 //C-Schnittstelle für ctypes!
-LineCheckResult check_mask_vs_line_c(
-    const unsigned char* mask_data,
-    int mask_rows,
-    int mask_cols,
-    int p1_x, int p1_y,
-    int p2_x, int p2_y
-);
-
+__declspec(dllexport) LineCheckResult check_mask_vs_line_c(
+        const unsigned char* mask_data,
+        int mask_rows,
+        int mask_cols,
+        int p1_x, int p1_y,
+        int p2_x, int p2_y
+    );
 }
