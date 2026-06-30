@@ -11,7 +11,8 @@ import os
 
 # ── Config
 # IMAGE_PATH    = "truck.jpg"
-OUTPUT_PATH = "output_truck_mask.jpg"
+#OUTPUT_PATH = "output_truck_mask.jpg"
+OUTPUT_PATH = ""
 CALIB_FILE = os.path.join(os.path.dirname(__file__), "scale_line.json")
 
 
@@ -46,6 +47,7 @@ def draw_results(image_bgr, detections):
 # ── Main ─────────────────────────────────────────────────────
 if __name__ == "__main__":
     image_bgr = cv2.imread(sys.argv[1])
+    OUTPUT_PATH = os.path.join(os.path.dirname(__file__),"output",os.path.basename(sys.argv[1]).split('.')[0]+"_mask.jpg")
 
     with open(CALIB_FILE, "r") as f:
         data = json.load(f)
