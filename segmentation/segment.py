@@ -103,17 +103,17 @@ if __name__ == "__main__":
         # response_bool = True
         # print("  ✅  Vehicle is clear of the line")
 
-    if line_res and line_res["any_below"]:
-        response_bool = False
+        if line_res and line_res["any_below"]:
+            response_bool = False
 
-    if not detections:
-        # print("No trucks detected.")
-        sys.exit(1)
-    else:
-        result_img = draw_results(image_bgr, detections)
-        cv2.imwrite(OUTPUT_PATH, result_img)
-        # print(f"\nSaved: {OUTPUT_PATH}")
-        print(json.dumps({"result": response_bool}))
+        if not detections:
+            # print("No trucks detected.")
+            sys.exit(1)
+        else:
+            result_img = draw_results(image_bgr, detections)
+            cv2.imwrite(OUTPUT_PATH, result_img)
+            # print(f"\nSaved: {OUTPUT_PATH}")
+            print(json.dumps({"result": response_bool}))
 
 
 """
