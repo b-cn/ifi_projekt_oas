@@ -1,9 +1,12 @@
 import ctypes
 import numpy as np
 import os
+from sys import platform
 
-# lib_path = os.path.join(os.path.dirname(__file__), "libmask_utils.so")  #Linux/mac
-lib_path = os.path.join(os.path.dirname(__file__), "mask_utils.dll")  # Windows
+if platform == "win32":
+    lib_path = os.path.join(os.path.dirname(__file__), "mask_utils.dll")  # Windows
+else:
+    lib_path = os.path.join(os.path.dirname(__file__), "libmask_utils.so")  #Linux/mac
 
 mask_utils_lib = ctypes.CDLL(lib_path)
 
@@ -40,7 +43,8 @@ def check_mask_vs_line(mask, p1, p2):
     """
     # konvertiert Numpy-Array zu flachem C-Array 1d
     mask_flat = mask.ravel()
-    mask_rows, mask_cols = mask.shape
+    mask_rows, mask_cols = mask.shape 
+    
 
     # C-Funktion aufrufen
     result = mask_utils_lib.check_mask_vs_line_c(
