@@ -25,7 +25,7 @@ struct responseObject
 
 int main(int argc, char* argv[])
 {
-    std::wstring modelPath = L"../ai/model/best.onnx";
+    std::wstring modelPath = L"best.onnx";
     const char *logid = "yolo_inference";
     const char *provider = "CPU"; // or "CUDA"
     if (argc < 2) {
@@ -57,7 +57,7 @@ int main(int argc, char* argv[])
     cv::Mat outputImg = inferencer.getLetterboxedFrame();
 
     // Waagenkoordinaten von JSON-Datei auslesen
-    std::filesystem::path jsonPath("../ai/data.json");
+    std::filesystem::path jsonPath("data.json");
     if (!std::filesystem::exists(jsonPath) || std::filesystem::file_size(jsonPath) == 0) {
         std::cerr << "JSON-Datei mit Waagenkoordinaten existiert nicht oder ist leer" << std::endl;
         return -1;
