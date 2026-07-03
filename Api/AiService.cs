@@ -45,6 +45,7 @@ public class AiService
       {
          FileName = exePath,
          Arguments = $" \"{imagePath}\"",
+         WorkingDirectory = "../detection",
          UseShellExecute = false,
          RedirectStandardOutput = true,
          RedirectStandardError = true, 
