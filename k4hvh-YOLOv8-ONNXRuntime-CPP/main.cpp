@@ -11,7 +11,6 @@
 // You should be able to run Infer in a loop at max speed, which was as issue in the original project
 // Additionally, I removed all but Detection tasks, as this was whats important to me :)
 
-// Variablen als public gesetzt damit man darauf zugreifen kann, wahrscheinlich kein Best Practice
 struct responseObject
 {
     bool result;
@@ -42,7 +41,7 @@ int main(int argc, char* argv[])
         std::cerr << "Error: Unable to load: " << imagePath << "!" << std::endl;
         return -1;
     }
-/*
+    /*
     int new_width = 640;
     int new_height = 480;
 
@@ -57,7 +56,7 @@ int main(int argc, char* argv[])
     std::vector<Detection> detections = inferencer.infer(image, 0.1f, 0.5f);
     cv::Mat outputImg = inferencer.getLetterboxedFrame();
 
-    // Waage Koordinaten von JSON Datei auslesen
+    // Waagenkoordinaten von JSON-Datei auslesen
     std::filesystem::path jsonPath("../ai/data.json");
     if (!std::filesystem::exists(jsonPath) || std::filesystem::file_size(jsonPath) == 0) {
         std::cerr << "JSON-Datei mit Waagenkoordinaten existiert nicht oder ist leer" << std::endl;
@@ -92,7 +91,7 @@ int main(int argc, char* argv[])
 
     /*
     Wert Initialisierung
-    W fuer Waage, P fuer Punkt
+    W fuer Waage, P fuer Bbox-Punkte
     w1 = von json 1.. wert paare
     w2 = von json 0. wert paare
     p1 = von code
@@ -110,7 +109,7 @@ int main(int argc, char* argv[])
 
     for (const auto &detection : detections)
     {
-        cv::rectangle(image, detection.box, cv::Scalar(0, 255, 0), 2);
+        cv::rectangle(outputImg, detection.box, cv::Scalar(0, 255, 0), 2);
         //std::cout << "Detection: Class=" << detection.class_id << ", Confidence=" << detection.confidence
              //     << ", x=" << detection.box.x << ", y=" << detection.box.y
              //     << ", width=" << detection.box.width << ", height=" << detection.box.height << std::endl;
@@ -123,22 +122,6 @@ int main(int argc, char* argv[])
     //cv::imshow("output", image);
     //cv::waitKey(0);
 
-    /*
-    Berechnung zu prüfen ob LKW innerhalb Waage ist
-    px1 > wx1
-    py1 > wy1
-    px2 < wx2
-    py2 < wy2
-    
-    std::cout << "px1= " << px1 << std::endl;
-    std::cout << "py1= " << py1 << std::endl;
-    std::cout << "px2= " << px2 << std::endl;
-    std::cout << "py2= " << py2 << std::endl;
-    std::cout << "wx1= " << wx1 << std::endl;
-    std::cout << "wy1= " << wy1 << std::endl;
-    std::cout << "wx2= " << wx2 << std::endl;
-    std::cout << "wy2= " << wy2 << std::endl;
-    */
     // Initialisiert mit Happy Path Rückgabe
     responseObject response = responseObject(true, "LKW Position ist korrekt");
 
@@ -166,6 +149,7 @@ int main(int argc, char* argv[])
 
     // std::cout << "Result: " << std::boolalpha << response.result << std::endl;
     // std::cout << "Message: " << response.message << std::endl;
+    
     // create output directory and save annotated image instead of showing it
     //saves the output in directory name outputs, with the same name as the input image but with _out appended to the name
     try {
@@ -174,14 +158,7 @@ int main(int argc, char* argv[])
         std::filesystem::path inPath(imagePath);
         std::string outName = inPath.stem().string() + std::string("_out.jpg");
         std::filesystem::path outPath = outDir / outName;
-        if (cv::imwrite(outPath.string(), outputImg))
-        {
-            // std::cout << "Saved annotated image to: " << outPath.string() << std::endl;
-        }
-        else
-        {
-            // std::cerr << "Failed to save annotated image to: " << outPath.string() << std::endl;
-        }
+        cv::imwrite(outPath.string(), outputImg);
     } catch (const std::exception& e) {
         //std::cerr << "Error saving output image: " << e.what() << std::endl;
     }
