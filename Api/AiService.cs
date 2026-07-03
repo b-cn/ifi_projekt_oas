@@ -40,7 +40,7 @@ public class AiService
    public async Task<ResponseDTO> AnalysePosition(string imagePath)
    {
       string appName = CheckOs();
-      var exePath = $"../k4hvh-YOLOv8-ONNXRuntime-CPP/{appName}";      
+      var exePath = $"../detection/{appName}";
       var startInfo = new ProcessStartInfo()
       {
          FileName = exePath,
