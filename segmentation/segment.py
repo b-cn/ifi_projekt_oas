@@ -1,4 +1,4 @@
-# pip install ultralytics supervision opencv-python numpy matplotlib
+# pip install ultralytics opencv-python numpy matplotlib
 import sys
 
 import cv2
@@ -8,11 +8,7 @@ from mask_utils import check_mask_vs_line
 import json
 import os
 
-# ── Config
-# IMAGE_PATH    = "truck.jpg"
-#OUTPUT_PATH = "output_truck_mask.jpg"
 CALIB_FILE = os.path.join(os.path.dirname(__file__), "scale_data/scale_line.json")
-
 
 # ── COCO Datensatz Klassenliste aus coco.yaml
 TRUCK_CLASSES = {7: "truck", 5: "bus"}
@@ -67,12 +63,8 @@ if __name__ == "__main__":
 
     p1, p2 = data["scale"]
 
-    # print(f"Loaded scale points: {scale_points}")
-
-    # print("Loading model...")
     yolo = YOLO("yolov8l-seg.pt")  # automatischer download
 
-    # print("Running detection + segmentation...")
     results = yolo(image_bgr, conf=CONF_THRESHOLD, verbose=False)[0]
 
     detections = []
@@ -129,37 +121,3 @@ if __name__ == "__main__":
             cv2.imwrite(output_path, result_img)
             # print(f"\nSaved: {OUTPUT_PATH}")
             print(json.dumps({"result": response_bool}))
-
-
-"""
-    def check_mask_vs_line(mask, p1, p2):
-        mask = mask.astype(bool)
-        ys, xs = np.where(mask)
-    
-        if len(xs) == 0:
-            return None
-    
-        #only check lower 40% of mask
-        y_min, y_max = ys.min(), ys.max()
-        mid_y = y_min + (y_max - y_min) * 0.6
-        bottom_half = ys >= mid_y
-    
-        #
-        xs_bottom = xs[bottom_half]
-        ys_bottom = ys[bottom_half]
-    
-        if len(xs_bottom) == 0:
-            return None
-    
-        line_ys = np.array([line_y_at_x(x, p1, p2) for x in xs_bottom])
-        pixels_below = np.sum(ys_bottom > line_ys)
-        ratio_below  = pixels_below / len(xs_bottom)
-    
-        return {
-            "pixels_below_line":   int(pixels_below),
-            "total_bottom_pixels": len(xs_bottom),
-            "ratio_below":         ratio_below,
-            "any_below":           pixels_below > 0,
-            "fully_below":         ratio_below > 0.95,
-        }
-"""
