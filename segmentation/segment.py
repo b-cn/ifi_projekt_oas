@@ -11,7 +11,7 @@ import os
 # ── Config
 # IMAGE_PATH    = "truck.jpg"
 #OUTPUT_PATH = "output_truck_mask.jpg"
-CALIB_FILE = os.path.join(os.path.dirname(__file__), "scale_line.json")
+CALIB_FILE = os.path.join(os.path.dirname(__file__), "scale_data/scale_line.json")
 
 
 # ── COCO Datensatz Klassenliste aus coco.yaml
