@@ -1,5 +1,4 @@
 # pip install ultralytics supervision opencv-python numpy matplotlib
-# bild truckm.jpg muss im verzeichnis segmentation sein
 import sys
 
 import cv2
@@ -12,7 +11,6 @@ import os
 # ── Config
 # IMAGE_PATH    = "truck.jpg"
 #OUTPUT_PATH = "output_truck_mask.jpg"
-OUTPUT_PATH = ""
 CALIB_FILE = os.path.join(os.path.dirname(__file__), "scale_line.json")
 
 
@@ -24,8 +22,21 @@ CONF_THRESHOLD = 0.3
 
 response_bool = True
 
+def line_y_at_x(x, p1, p2):
+    x1, y1 = p1
+    x2, y2 = p2
+    slope = (y2 - y1) / (x2 - x1)
+    return y1 + slope * (x - x1)
 
-def draw_results(image_bgr, detections):
+def draw_line(image, p1, p2, color=(0, 0, 255), thickness=2):
+    h, w = image.shape[:2]
+    x_start, x_end = 0, w
+    y_start = int(line_y_at_x(x_start, p1, p2))
+    y_end   = int(line_y_at_x(x_end,   p1, p2))
+    cv2.line(image, (x_start, y_start), (x_end, y_end), color, thickness)
+    return image
+
+def draw_results(image_bgr, detections, p1, p2):
     overlay = image_bgr.copy()
 
     for det in detections:
@@ -41,18 +52,20 @@ def draw_results(image_bgr, detections):
 
         # x1, y1, x2, y2 = det["bbox"]
         # cv2.rectangle(overlay, (x1, y1), (x2, y2), mask_color, 2)
+
+    draw_line(overlay, p1, p2)
     return overlay
 
 
 # ── Main ─────────────────────────────────────────────────────
 if __name__ == "__main__":
     image_bgr = cv2.imread(sys.argv[1])
-    OUTPUT_PATH = os.path.join(os.path.dirname(__file__),"output",os.path.basename(sys.argv[1]).split('.')[0]+"_mask.jpg")
+    output_path = os.path.join(os.path.dirname(__file__), "output", os.path.basename(sys.argv[1]).split('.')[0] + "_mask.jpg")
 
     with open(CALIB_FILE, "r") as f:
         data = json.load(f)
 
-    scale_points = data["scale"]
+    p1, p2 = data["scale"]
 
     # print(f"Loaded scale points: {scale_points}")
 
@@ -81,7 +94,7 @@ if __name__ == "__main__":
         # x1, y1, x2, y2 = [int(v) for v in box_name.xyxy[0].tolist()]
 
         mask_uint8 = mask.astype("uint8")
-        line_res = check_mask_vs_line(mask_uint8, scale_points[0], scale_points[1])
+        line_res = check_mask_vs_line(mask_uint8, p1, p2)
 
         detections.append(
             {
@@ -112,8 +125,8 @@ if __name__ == "__main__":
             # print("No trucks detected.")
             sys.exit(1)
         else:
-            result_img = draw_results(image_bgr, detections)
-            cv2.imwrite(OUTPUT_PATH, result_img)
+            result_img = draw_results(image_bgr, detections, p1, p2)
+            cv2.imwrite(output_path, result_img)
             # print(f"\nSaved: {OUTPUT_PATH}")
             print(json.dumps({"result": response_bool}))
 
