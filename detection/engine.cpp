@@ -160,7 +160,7 @@ std::vector<Ort::Value> YoloInferencer::preprocess(cv::Mat& frame) {
 
     // This isn't actually used until the postprocess function
     // So if u multithread in the future, this will have to move
-    //rawImgSize_ = frame.size();
+    rawImgSize_ = frame.size();
 
     cv::Mat coloured_frame;
     cv::cvtColor(frame, coloured_frame, cv::COLOR_BGR2RGB);  // Convert to the RGB color space (I think this is correct but dont quote me)
@@ -169,8 +169,6 @@ std::vector<Ort::Value> YoloInferencer::preprocess(cv::Mat& frame) {
     const bool scalefill_ = false;
     cv::Mat letterbox_image = letterbox(coloured_frame, cvSize_, cv::Scalar(), auto_, scalefill_, true, stride_);
 
-    //zurück zu BGR fuer opencv
-    cv::cvtColor(letterbox_image, letterboxedFrame_, cv::COLOR_RGB2BGR);
     std::vector<float> blob = fill_blob(letterbox_image, inputTensorShape_);
 
     int64_t inputTensorSize = vector_product(inputTensorShape_);
@@ -224,9 +222,9 @@ std::vector<Detection> YoloInferencer::postprocess(std::vector<Ort::Value>& outp
             float out_left = std::max((pdata[0] - 0.5f * out_w), 0.0f);
             float out_top = std::max((pdata[1] - 0.5f * out_h), 0.0f);
             cv::Rect_<float> bbox = cv::Rect_<float>(out_left, out_top, (out_w + 0.5), (out_h + 0.5));
-            // cv::Rect_<float> scaled_bbox = scale_boxes(cvSize_, bbox, rawImgSize_);
+            cv::Rect_<float> scaled_bbox = scale_boxes(cvSize_, bbox, rawImgSize_);
 
-            boxes.push_back(bbox);
+            boxes.push_back(scaled_bbox);
         }
 
         pdata += data_width;

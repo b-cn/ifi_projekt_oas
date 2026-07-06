@@ -47,7 +47,7 @@ private:
     std::vector<float> inputTensorValues_;
 
     cv::Size cvSize_;
-    //cv::Size rawImgSize_;
+    cv::Size rawImgSize_;
 
 
     cv::Mat letterboxedFrame_;
@@ -231,7 +231,7 @@ private:
         }
     }
 
-/*     cv::Rect_<float> scale_boxes(const cv::Size& img1_shape, cv::Rect_<float>& box, const cv::Size& img0_shape,
+     cv::Rect_<float> scale_boxes(const cv::Size& img1_shape, cv::Rect_<float>& box, const cv::Size& img0_shape,
         std::pair<float, cv::Point2f> ratio_pad = std::make_pair(-1.0f, cv::Point2f(-1.0f, -1.0f)), bool padding = true) {
 
         float gain, pad_x, pad_y;
@@ -265,5 +265,5 @@ private:
         clip_boxes(scaledCoords, img0_shape);
 
         return scaledCoords;
-    }*/
+    }
 };
