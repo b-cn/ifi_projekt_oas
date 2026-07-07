@@ -163,11 +163,6 @@ int main(int argc, char* argv[])
     jsonResponse["result"] = response.result;
     jsonResponse["message"] = response.message;
 
-    std::cout << "Waage links oben: (" << wx1 << ", " << wy1 << ")" << std::endl;
-std::cout << "Waage rechts unten: (" << wx2 << ", " << wy2 << ")" << std::endl;
-std::cout << "LKW links oben: (" << px1 << ", " << py1 << ")" << std::endl;
-std::cout << "LKW rechts unten: (" << px2 << ", " << py2 << ")" << std::endl;
-
     std::cout << jsonResponse.dump() << std::endl;
 
     return 0;
