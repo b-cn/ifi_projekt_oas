@@ -37,23 +37,20 @@ document.addEventListener("DOMContentLoaded", function () {
         console.log(JSON.stringify(invalidFileFormatResult))
         positionBox.style.color = "red";
         positionBox.innerText = invalidFileFormatResult.errors.Image[0];
-        // return;
         throw new Error("Serverfehler");
       }
-  
+
       const dtoResult = await response.json();
 
-      if(dtoResult.label )
-      {
+      if (dtoResult.label) {
         positionBox.style.color = "green";
 
-      }else{
+      } else {
         positionBox.style.color = "red";
 
       }
       positionBox.innerText = "Position: " + dtoResult.description;
-  
-      //finalBox.innerText = dtoResult.label.toString();
+
       finalBox.innerText = dtoResult.message;
     } catch (error) {
       finalBox.innerText = "Fehler bei der Analyse!";

@@ -5,7 +5,7 @@ body {
 
 .custom-navbar {
     background: #0f2d44;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
 }
 
 .navbar-brand {
@@ -17,13 +17,13 @@ body {
     border: none;
     border-radius: 16px;
     background: #fff;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
     transition: 0.25s;
 }
 
 .custom-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
 }
 
 .card-header {
@@ -70,7 +70,7 @@ body {
     border-radius: 12px;
     background: #f4f6f9;
     padding: 8px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
 }
 
 .result-box {
