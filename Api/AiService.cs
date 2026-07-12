@@ -15,26 +15,36 @@ public class AiService
    
    public async Task<IResult> ProcessImages(ClientInfoDTO upload)
    {
-      //Speicherung der Bilder 
-      var path = Path.Combine(Directory.GetCurrentDirectory(), "images");// fuegt dem aktuellen Projektordner den Unterordner "images"
-      if (!Directory.Exists(path))
+      try
       {
-         Directory.CreateDirectory(path);
+         //Speicherung der Bilder 
+         var path = Path.Combine(Directory.GetCurrentDirectory(),
+            "images"); // fuegt dem aktuellen Projektordner den Unterordner "images"
+         if (!Directory.Exists(path))
+         {
+            Directory.CreateDirectory(path);
+         }
+
+         Console.WriteLine($"die ID des aktuellen Requests: {upload.Id}");
+
+         var fileName = $"{upload.Id}_{upload.Image.FileName}";
+
+         var fullPath = Path.Combine(path, fileName); //originalnamen behalten
+
+         await using (var fileStream = new FileStream(fullPath, FileMode.Create))
+         {
+            await upload.Image.CopyToAsync(fileStream);
+            await fileStream
+               .FlushAsync(); //stellt sicher, dass die Datei vollständig geschrieben ist, bevor die KI Verarbeitung startet
+         }
+
+         var verdict = await AnalysePosition(fullPath);
+         return Results.Ok(verdict);
       }
-
-      Console.WriteLine($"die ID des aktuellen Requests: {upload.Id}");
-
-      var fileName = $"{upload.Id}_{upload.Image.FileName}";
-
-      var fullPath = Path.Combine(path, fileName); //originalnamen behalten
-      
-      await using (var fileStream = new FileStream(fullPath, FileMode.Create))
+      catch(Exception e)
       {
-         await upload.Image.CopyToAsync(fileStream);
-         await fileStream.FlushAsync(); //stellt sicher, dass die Datei vollständig geschrieben ist, bevor die KI Verarbeitung startet
+         throw new Exception(e.Message);
       }
-      var verdict = await AnalysePosition(fullPath);
-      return Results.Ok(verdict);
    }
 
    public async Task<ResponseDTO> AnalysePosition(string imagePath)
@@ -96,7 +106,7 @@ public class AiService
       }
       catch (Exception e)
       {
-         throw new Exception("Fehler: " + e.Message);
+         throw new Exception(e.Message);
       }
 
    }

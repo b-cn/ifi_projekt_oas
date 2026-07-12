@@ -34,14 +34,21 @@ app.UseAntiforgery();
 app.UseHttpsRedirection(); //https umleitung
 
 app.MapPost("/analyse", async (AiService aiService, [FromForm] ReceiveClientInfoDTO image) =>
-{
-    var clientInfo = new ClientInfoDTO(
-    Guid.NewGuid(),
-    image.Image
-);
-    return await aiService.ProcessImages(clientInfo);
-})
-.DisableAntiforgery();
+    {
+        try
+        {
+            var clientInfo = new ClientInfoDTO(
+                Guid.NewGuid(),
+                image.Image
+            );
+            return await aiService.ProcessImages(clientInfo);
+        }
+        catch (Exception e)
+        {
+            return Results.Problem(detail: e.Message, statusCode: 500);
+        }
+    })
+    .DisableAntiforgery();
 
 
 app.MapGet("/", () => "API läuft");

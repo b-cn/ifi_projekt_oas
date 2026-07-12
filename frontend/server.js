@@ -23,16 +23,16 @@ app.post("/upload", upload.single("image"), async (req, res) => {
       body: formData,
     });
 
+    const result = await response.json();
+
     if (!response.ok) {
-      const result = await response.json();
-      res.status(400).json(result)
+      return res.status(response.status).json(result)
     }
 
-    const result = await response.json();
-    res.json(result);
+    return res.json(result);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "Analyse fehlgeschlagen" });
+    return res.status(500).json({ error: "Analyse fehlgeschlagen" });
   }
 });
 
