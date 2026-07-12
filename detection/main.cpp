@@ -32,13 +32,7 @@ std::array<cv::Point2f, 2> loadScaleCoordinates(const std::string& jsonFilePath)
     } 
 
     cv::FileStorage fileRead;
-    try{
-        cv::FileStorage fileRead(jsonFilePath, cv::FileStorage::READ);
-    }
-    catch (const cv::Exception& e) {
-        throw std::runtime_error("Fehler beim Öffnen der JSON-Datei: " + std::string(e.what()));
-    }
-   
+    fileRead.open(jsonFilePath, cv::FileStorage::READ);
     if (!fileRead.isOpened()) {
         throw std::runtime_error("JSON-Datei konnte nicht geöffnet werden");
     }
