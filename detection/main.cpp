@@ -81,6 +81,9 @@ int main(int argc, char* argv[])
         image = resized_image;
         
         std::vector<Detection> detections = inferencer.infer(image, 0.1f, 0.5f);
+        if (detections.empty()) {
+            throw std::runtime_error("Keine Objekte erkannt!");
+        }
 
         // Waagenkoordinaten von JSON-Datei auslesen
         std::filesystem::path jsonPath("data.json");
