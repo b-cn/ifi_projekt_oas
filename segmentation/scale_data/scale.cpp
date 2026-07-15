@@ -102,6 +102,11 @@ int main(int argc, char* argv[]) {
     if (argc < 2) {
         std::cerr << "Usage: " << argv[0] << " <image_path>" << std::endl;
         return 1;
+    } 
+
+    std::ifstream infile(argv[1]);
+    if (!infile.good()){
+        std::cerr << argv[1] << " image file could not be found" << std::endl;
     }
     
     std::array<cv::Point2f, 2> points = calibrate_line(argv[1]);

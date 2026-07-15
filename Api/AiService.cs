@@ -40,6 +40,8 @@ public class AiService
    public async Task<ResponseDTO> AnalysePosition(string imagePath)
    {
       string pyFileName = CheckOsForPythonCommand();
+
+      string kiSkript = "../segmentation/segment.py";
       
       var startInfo = new ProcessStartInfo()
       {
@@ -55,6 +57,11 @@ public class AiService
       process.StartInfo = startInfo;
       try
       {
+         if (!File.Exists(kiSkript)) //unsicher ob es an dieser stelle oder vor startInfo var initialisierung besser passt
+         {
+            throw new FileNotFoundException("KI Skript nicht gefunden");
+         }
+
          process.Start();
          var outputTask = process.StandardOutput.ReadToEndAsync();
          var errTask = process.StandardError.ReadToEndAsync();

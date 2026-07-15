@@ -55,9 +55,15 @@ def draw_results(image_bgr, detections, p1, p2):
 
 # ── Main ─────────────────────────────────────────────────────
 if __name__ == "__main__":
+    if not os.path.exists(sys.argv[1]):
+        raise FileNotFoundError("image not found")
+    
     image_bgr = cv2.imread(sys.argv[1])
     output_path = os.path.join(os.path.dirname(__file__), "output", os.path.basename(sys.argv[1]).split('.')[0] + "_mask.jpg")
 
+    if not os.path.exists(CALIB_FILE):
+        raise FileNotFoundError("file not found")
+    
     with open(CALIB_FILE, "r") as f:
         data = json.load(f)
 
@@ -98,26 +104,13 @@ if __name__ == "__main__":
             }
         )
 
-        # print(f"\nTruck {len(detections)} [{TRUCK_CLASSES[cls_id]}]:")
-        # if line_res:
-        # print(f"  Pixels below line : {line_res['pixels_below_line']} / {line_res['total_bottom_pixels']}")
-        # print(f"  Ratio below       : {line_res['ratio_below']*100:.1f}%")
-
-        # if line_res["any_below"]:
-        # response_bool = False
-        # print("  ⚠️  VEHICLE IS OVER THE LINE") #auskommenteirt später
-        # else:
-        # response_bool = True
-        # print("  ✅  Vehicle is clear of the line")
 
         if line_res and line_res["any_below"]:
             response_bool = False
 
         if not detections:
-            # print("No trucks detected.")
-            sys.exit(1)
+            raise RuntimeError('No trucks detected')
         else:
             result_img = draw_results(image_bgr, detections, p1, p2)
             cv2.imwrite(output_path, result_img)
-            # print(f"\nSaved: {OUTPUT_PATH}")
             print(json.dumps({"result": response_bool}))

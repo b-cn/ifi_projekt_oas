@@ -1,0 +1,30 @@
+# c#
+bin/
+obj/
+
+# node
+node_modules/
+
+# gitignore
+.vscode/
+
+#images
+*.jpeg
+*.jpg
+
+
+# C++ spezifisch
+*.exe
+*.obj
+*.o
+*.lib
+*.dll
+*.so
+*.dylib
+*.json
+*.ilk
+*.pdb
+
+
+
+.gitignore

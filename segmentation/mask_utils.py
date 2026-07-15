@@ -8,6 +8,9 @@ if platform == "win32":
 else:
     lib_path = os.path.join(os.path.dirname(__file__), "libmask_utils.so")  #Linux/mac
 
+if not os.path.exists(lib_path):
+    raise FileNotFoundError("mask_utils file not found")
+
 mask_utils_lib = ctypes.CDLL(lib_path)
 
 
