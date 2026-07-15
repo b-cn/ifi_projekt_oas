@@ -42,7 +42,7 @@ std::array<cv::Point2f, 2> calibrate_line(const std::string& image_path) {
     ScaleData scale;
     scale.img = cv::imread(image_path);
     if (scale.img.empty()) {
-        std::cerr << "Bild nicht gefunden: " << image_path << std::endl;
+        std::cerr << "Bild wurde nicht gefunden: " << image_path << std::endl;
         return {};
     }
     
@@ -106,7 +106,7 @@ int main(int argc, char* argv[]) {
 
     std::ifstream infile(argv[1]);
     if (!infile.good()){
-        std::cerr << argv[1] << " image file could not be found" << std::endl;
+        std::cerr << argv[1] << "Bildpfad wurde nicht gefunden" << std::endl;
     }
     
     std::array<cv::Point2f, 2> points = calibrate_line(argv[1]);

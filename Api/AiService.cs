@@ -39,13 +39,20 @@ public class AiService
 
    public async Task<ResponseDTO> AnalysePosition(string imagePath)
    {
+      try
+      {
       string pyFileName = CheckOsForPythonCommand();
 
-      string kiSkript = "../segmentation/segment.py";
+      string script = "../segmentation/segment.py";
+
+       if (!File.Exists(script)) 
+         {
+            throw new FileNotFoundException("segment.py nicht gefunden");
+         }
       
       var startInfo = new ProcessStartInfo()
       {
-         FileName = pyFileName,
+         FileName = "/Users/busra/Documents/sem6/projekt/ifi_projekt_oas/.venv/bin/python",
          Arguments = $"../segmentation/segment.py \"{imagePath}\"",
          UseShellExecute = false,
          RedirectStandardOutput = true,
@@ -55,13 +62,7 @@ public class AiService
 
       using var process = new Process();
       process.StartInfo = startInfo;
-      try
-      {
-         if (!File.Exists(kiSkript)) //unsicher ob es an dieser stelle oder vor startInfo var initialisierung besser passt
-         {
-            throw new FileNotFoundException("KI Skript nicht gefunden");
-         }
-
+      
          process.Start();
          var outputTask = process.StandardOutput.ReadToEndAsync();
          var errTask = process.StandardError.ReadToEndAsync();
@@ -109,7 +110,6 @@ public class AiService
 
    private record AiResult(
       [property: JsonPropertyName("result")] bool Label
-      //[property: JsonPropertyName("confidence")] double Confidence
    );
 
 }

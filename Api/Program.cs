@@ -41,6 +41,7 @@ app.MapPost("/analyse", async (AiService aiService, [FromForm] ReceiveClientInfo
 );
     return await aiService.ProcessImages(clientInfo);
 })
+//todo : update in api and frontend
 .DisableAntiforgery();
 
 
