@@ -7,7 +7,7 @@
  * @param image_path Pfad zum Eingabebild, auf dem die Skalierungs-/Waagenpunkte ausgewaehlt werden sollen.
  *
  * @return std::array<cv::Point2f, 4> Array mit den vier ausgewaehlten Bildkoordinaten der Kalibrierungspunkte.
- * Hinweis: Falls das Bild nicht geladen werden konnte, wird ein leeres Array zurückgegeben.
+ * Hinweis: Falls das Bild nicht geladen werden konnte, wird ein leeres Array zurueckgegeben.
  * Aufuehren ueber: ./outputdatei(.exe) ../test.jpg
  */
 
@@ -15,7 +15,7 @@
 #include <array>
 #include <iostream>
 
-struct ScaleData { //statt globale variablen in einem struct bündeln
+struct ScaleData { //statt globale variablen in einem struct buendeln
     std::array<cv::Point2f, 4> scale_points{};
     int count = 0;
     cv::Mat img;
@@ -73,7 +73,7 @@ std::array<cv::Point2f, 4> draw_scale(const std::string& image_path) {
     scale.img = resized_image;
 
     cv::namedWindow(scale.name);
-    cv::setMouseCallback(scale.name, onMouse, &scale); //&scale: referenz auf scale struct übergeben
+    cv::setMouseCallback(scale.name, onMouse, &scale); //&scale: referenz auf scale struct uebergeben
 
     cv::putText(scale.img, "q/esc: quit", {10, 30}, cv::FONT_HERSHEY_SIMPLEX, 0.5, {0, 0, 255}, 2); // anweisungen auf dem Bild anzeigen
     cv::putText(scale.img, "Reihenfolge: oben links, oben rechts", {10, 60}, cv::FONT_HERSHEY_SIMPLEX, 0.3, {0, 0, 255}, 1); 
