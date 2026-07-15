@@ -1,4 +1,15 @@
-//ausführen: ./outputdatei(.exe) ../test.jpg
+/**
+ * Erstellt eine interaktive Kalibrierungsoberflaeche, mit der vier Punkte auf einem Eingabebild ausgewaehlt werden koennen,
+ * um den "Ok-Bereich" zu definieren. Das Bild wird zunaechst ueber den uebergebenen Dateipfad
+ * geladen und auf eine feste Groeße skaliert. Anschließend wird ein OpenCV-Fenster geoeffnet, in dem der Benutzer per
+ * Mausklick vier Eckpunkte auswaehlen kann. Die ausgewaehlten Punkte werden im Bild visualisiert und als Array zurueckgegeben.
+ *
+ * @param image_path Pfad zum Eingabebild, auf dem die Skalierungs-/Waagenpunkte ausgewaehlt werden sollen.
+ *
+ * @return std::array<cv::Point2f, 4> Array mit den vier ausgewaehlten Bildkoordinaten der Kalibrierungspunkte.
+ * Hinweis: Falls das Bild nicht geladen werden konnte, wird ein leeres Array zurückgegeben.
+ * Aufuehren ueber: ./outputdatei(.exe) ../test.jpg
+ */
 
 #include <opencv2/opencv.hpp>
 #include <array>
@@ -10,6 +21,19 @@ struct ScaleData { //statt globale variablen in einem struct bündeln
     cv::Mat img;
     std::string name = "4 Punkte auswaehlen, um die Waage zu definieren";
 };
+
+/**
+ * Diese Methode stellt eine Callback-Funktion fuer Mausereignisse innerhalb des OpenCV-Fensters zur verfuegung. 
+ * Bei einem Linksklick wird die aktuelle Mausposition als Kalibrierungspunkt gespeichert und direkt im Bild markiert. 
+ * Nach Auswahl mehrerer Punkte
+ * werden Verbindungslinien zwischen den Punkten gezeichnet. Sobald vier Punkte gesetzt wurden, wird der
+ * definierte Bereich geschlossen und ein Hinweis zum Speichern eingeblendet.
+ *
+ * @param event Typ des ausgeloesten Mausereignisses (hier wird ausschließlich ein linker Mausklick verarbeitet).
+ * @param x X-Koordinate des Mauszeigers im Bild.
+ * @param y Y-Koordinate des Mauszeigers im Bild.
+ * @param userdata Zeiger auf die aktuelle ScaleData-Struktur, um den Zustand der Punktauswahl zu verwalten.
+ */
 
 void onMouse(int event, int x, int y, int, void* userdata)
 {
