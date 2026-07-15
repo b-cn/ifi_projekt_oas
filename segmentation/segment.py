@@ -1,4 +1,6 @@
 # pip install ultralytics opencv-python numpy matplotlib
+"""Dieser Main-Block lädt ein über die Kommandozeile übergebenes Bild, liest Kalibrierungsdaten für eine Referenzlinie ein und verwendet ein YOLOv8-Segmentierungsmodell, um relevante Fahrzeugklassen im Bild zu erkennen. Für jede erkannte Truck-Klasse wird die von YOLO erzeugte Maske auf die Originalbildgröße skaliert und anschließend geprüft, ob die segmentierte Fahrzeugfläche eine definierte Linie überschreitet. Das Ergebnisbild mit eingezeichneten Segmentierungen wird gespeichert, und am Ende gibt das Skript als JSON zurück, ob das Fahrzeug die Linie einhält. Übergeben wird insbesondere der Bildpfad über sys.argv[1]; weitere Steuerparameter wie CALIB_FILE, CONF_THRESHOLD und TRUCK_CLASSES müssen zuvor im Skript definiert sein. 
+"""
 import sys
 
 import cv2
