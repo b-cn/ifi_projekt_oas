@@ -1,14 +1,9 @@
 # pip install ultralytics opencv-python numpy matplotlib
 """
 Der Code lädt ein Bild, segmentiert darin mit einem YOLOv8-Segmentierungsmodell Busse und LKWs,
-prüft deren Masken gegen eine zuvor kalibrierte Linie und gibt anschließend ein JSON-Ergebnis zurück.
+prüft deren Masken gegen eine zuvor kalibrierte Linie und gibt anschließend ein Ergebnis zurück.
 Sobald eine erkannte Fahrzeugmaske die definierte Linie unterschreitet beziehungsweise den kritischen
 Bereich berührt, wird response_bool auf False gesetzt.
-Die Kalibrierlinie wird aus der Datei scale_line.json geladen, die Segmentierung wird als farbige
-Maske in ein Ausgabebild geschrieben.
-Die Funktion line_y_at_x(x, p1, p2) berechnet für eine Gerade durch zwei Punkte den y-Wert an einer
-bestimmten x-Position, draw_line(image, p1, p2, ...) zeichnet diese Linie über die gesamte Bildbreite,
-und draw_results(image_bgr, detections, p1, p2) visualisiert alle erkannten Masken samt Prüfergebnis.
 """
 import sys
 import cv2
@@ -21,7 +16,7 @@ import os
 # Pfad zur Kalibrierdatei, in der die Referenzlinie gespeichert ist.
 CALIB_FILE = os.path.join(os.path.dirname(__file__), "scale_data/scale_line.json")
 
-# ── COCO Datensatz Klassenliste aus coco.yaml, bei dem nur LKW("truck") und Busse("bus") berücksichtigt werden
+# COCO Datensatz Klassenliste aus coco.yaml, bei dem nur LKW("truck") und Busse("bus") berücksichtigt werden
 TRUCK_CLASSES = {7: "truck", 5: "bus"}
 
 # Mindest-Konfidenz für YOLO-Erkennungen: Objekte mit geringerer Konfidenz als 0.3 werden ignoriert.
@@ -148,6 +143,12 @@ if __name__ == "__main__":
         mask_raw = results.masks.data[i].cpu().numpy()  # float32, 0.0/1.0
         mask = mask_raw.astype(bool)
 
+        # Maske an Bildgröße anpassen – YOLO gibt verkleinerte Masken zurück.
+
+        h, w = image_bgr.shape[:2]
+        mask = cv2.resize(
+            mask.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST
+        ).astype(bool)
         # Maske an Bildgröße anpassen – YOLO gibt verkleinerte Masken zurück.
 
         h, w = image_bgr.shape[:2]
