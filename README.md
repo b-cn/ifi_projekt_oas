@@ -1,8 +1,26 @@
 # Object Detection
 
-Hier ist eine Anleitung für, dass ausführen des Object Detection Modells.
+## Übersicht
 
-## Waage einzeichnen
+Dies ist das Object Detection Modell unseres Projekts. Für die Objekterkennung verwenden wir das ```YOLOv8n```-Modell, das mit der ```ONNX Runtime``` ausgeführt wird. Die Implementierung basiert auf einem [Open-Source-Projekt](https://github.com/K4HVH/YOLOv8-ONNXRuntime-CPP) und wurde für die Anforderungen unseres Projekts angepasst.
+
+## Funktionen
+- Objekterkennung mit **YOLOv8n**
+- Schnelle Inferenz durch die **ONNX Runtime**
+- Bildverarbeitung und Visualisierung mit **OpenCV**
+
+## Vorraussetzungen
+Für dieses Projekt werden folgende Komponenten benötigt:
+
+- [ONNX Runtime](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime)
+- [OpenCV](https://docs.opencv.org/2.4.13.7/doc/tutorials/introduction/windows_visual_studio_Opencv/windows_visual_studio_Opencv.html)
+- [Microsoft Visual C++ (MSVC)](https://code.visualstudio.com/docs/cpp/config-msvc)
+- [.NET SDK](https://learn.microsoft.com/en-us/dotnet/core/install/windows) (für die API)
+- [Node.js](https://nodejs.org/en/download) (für das Frontend)
+
+## Programm starten
+
+### Waage einzeichnen
 
 1. Über den Terminal zu ```draw_scale``` navigieren
 
@@ -10,17 +28,21 @@ Hier ist eine Anleitung für, dass ausführen des Object Detection Modells.
 cd .\detection\
 cd .\draw_scale\
 ```
-2. ```draw_scale``` kompilieren
-```bash
-cl /EHsc /std:c++17 /I C:\Users\user\opencv\build\include draw_scale.cpp /link /LIBPATH:C:\Users\user\opencv\build\x64\vc16\lib opencv_world4120.lib
-```
-3. ```draw_scale``` ausführen
+
+2. ```draw_scale``` ausführen
 ```bash
 .\draw_scale.exe ..\BeispielBild.jpg
 ```
-4. ```main``` kompilieren und ausführen
+3. Zu ```main``` navigieren
+```bash
+cd ..
+```
+4. ```main``` ausführen
+```bash
+.\main.exe
+```
 
-## Api starten
+### Api starten
 1. Über den Terminal zum ```api``` Verzeichnis navigieren
 
 ```bash
@@ -31,7 +53,7 @@ cd .\api\
 dotnet run
 ```
 
-## Frontend starten
+### Frontend starten
 1. Über den Terminal zum ```frontend``` Verzeichnis navigieren
 
 ```bash
