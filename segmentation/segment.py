@@ -29,6 +29,7 @@ response_bool = True
 def line_y_at_x(x, p1, p2):
 
     """
+    line_y_at_x(x, p1, p2):
     Berechnet den y-Wert einer Geraden an der Position x.
 
     Parameter:
@@ -45,6 +46,7 @@ def line_y_at_x(x, p1, p2):
 def draw_line(image, p1, p2, color=(0, 0, 255), thickness=2):
 
     """
+    draw_line(image, p1, p2, color=(0, 0, 255), thickness=2):
     Zeichnet die durch p1 und p2 definierte Linie über die gesamte Bildbreite.
 
     Parameter:
@@ -65,6 +67,7 @@ def draw_line(image, p1, p2, color=(0, 0, 255), thickness=2):
 def draw_results(image_bgr, detections, p1, p2):
 
     """
+    draw_results(image_bgr, detections, p1, p2):
     Zeichnet die Segmentierungsergebnisse und die Referenzlinie in das Bild.
 
     Parameter:
