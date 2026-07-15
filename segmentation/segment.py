@@ -82,7 +82,6 @@ def draw_results(image_bgr, detections, p1, p2):
 
         # Wenn die Maske unterhalb bzw. im kritischen Bereich der Linie liegt,
         # wird sie rot eingefärbt, sonst grün.
-
         crossing = line_res and line_res["any_below"]
         mask_color = (0, 0, 200) if crossing else (0, 200, 0)
 
@@ -91,7 +90,6 @@ def draw_results(image_bgr, detections, p1, p2):
         overlay = cv2.addWeighted(overlay, 1.0, colored, 0.45, 0)
 
         # Optional könnte hier zusätzlich eine Bounding Box gezeichnet werden.
-
         # x1, y1, x2, y2 = det["bbox"]
         # cv2.rectangle(overlay, (x1, y1), (x2, y2), mask_color, 2)
 
@@ -104,16 +102,13 @@ def draw_results(image_bgr, detections, p1, p2):
 if __name__ == "__main__":
 
     # sys.argv[1] enthält den Bildpfad, der beim Skriptaufruf übergeben wird.
-
     if not os.path.exists(sys.argv[1]):
         raise FileNotFoundError("image not found")
 
     # Bild mit OpenCV laden.
-
     image_bgr = cv2.imread(sys.argv[1])
 
     # Ausgabepfad für das visualisierte Maskenbild erzeugen.
-
     output_path = os.path.join(os.path.dirname(__file__), "output", os.path.basename(sys.argv[1]).split('.')[0] + "_mask.jpg")
 
     # Prüfen, ob die Kalibrierdatei vorhanden ist.
@@ -130,7 +125,6 @@ if __name__ == "__main__":
 
     # Objekterkennung und Segmentierung auf dem Eingabebild ausführen.
     # verbose=False unterdrückt Konsolenausgaben.
-
     results = yolo(image_bgr, conf=CONF_THRESHOLD, verbose=False)[0]
 
     detections = []
@@ -144,13 +138,12 @@ if __name__ == "__main__":
         mask = mask_raw.astype(bool)
 
         # Maske an Bildgröße anpassen – YOLO gibt verkleinerte Masken zurück.
-
         h, w = image_bgr.shape[:2]
         mask = cv2.resize(
             mask.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST
         ).astype(bool)
-        # Maske an Bildgröße anpassen – YOLO gibt verkleinerte Masken zurück.
 
+        # Maske an Bildgröße anpassen – YOLO gibt verkleinerte Masken zurück.
         h, w = image_bgr.shape[:2]
         mask = cv2.resize(
             mask.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST
@@ -158,11 +151,9 @@ if __name__ == "__main__":
 
         # Optional könnten die Koordinaten der Bounding Box extrahiert werden.
         # x1, y1, x2, y2 = [int(v) for v in box_name.xyxy[0].tolist()]
-
         mask_uint8 = mask.astype("uint8")
 
         # Prüft, ob die Maske relativ zur Linie in einem kritischen Bereich liegt.
-
         line_res = check_mask_vs_line(mask_uint8, p1, p2)
 
         detections.append(
@@ -176,7 +167,6 @@ if __name__ == "__main__":
         )
 
         # Wenn mindestens ein Objekt unterhalb der Linie liegt, wird das Gesamtergebnis auf False gesetzt.
-
         if line_res and line_res["any_below"]:
             response_bool = False
 
