@@ -12,16 +12,95 @@ struct Detection {
     float confidence;
 };
 
+/**
+ * @class YoloInferencer
+ * @brief Fuehrt die Inferenz eines YOLO Object-Detection-Modells ueber ONNX Runtime aus.
+ *
+ * Diese Klasse kapselt die komplette Verarbeitungskette eines YOLO-Modells:
+ * Laden des ONNX-Modells, Vorverarbeitung des Eingabebildes, Durchfuehrung der
+ * Modellinferenz und Nachverarbeitung der Ergebnisse. Die Klasse nutzt OpenCV fuer die Bildverarbeitung und ONNX Runtime fuer die Ausfuehrung des neuronalen Netzes.
+ *
+ * Der typische Ablauf ist:
+ * 1. Bilduebergabe an infer()
+ * 2. Anpassung der Bildgroeße und Tensor-Erstellung (preprocess)
+ * 3. Ausfuehrung des Modells (forward)
+ * 4. Umwandlung der Modell-Ausgabe in Bounding Boxes (postprocess)
+ */
+
 class YoloInferencer {
 public:
+    /**
+     * @brief Konstruktor zum Initialisieren des YOLO-Inferenzmodells.
+     * Laedt das angegebene ONNX-Modell und initialisiert die ONNX Runtime Session.    
+     * @param modelPath Pfad zur ONNX-Modell-Datei.
+     * @param logid ID fuer ONNX Runtime Logging.
+     * @param provider Ausfuehrungsbackend, z.B. CPUExecutionProvider oder CUDAExecutionProvider.
+     */
+
     YoloInferencer(std::wstring& modelPath, const char* logid, const char* provider);
-    ~YoloInferencer();
+  
+    ~YoloInferencer(); // Gibt belegte Ressourcen der ONNX Runtime frei.
+    
+    /**
+     * @brief Fuehrt eine Objekterkennung auf einem Bild aus.
+     *
+     * Das Bild wird zunaechst fuer das Modell vorbereitet, anschließend verarbeitet
+     * und die erkannten Objekte werden als Liste von Detection-Strukturen zurueckgegeben.
+     *
+     * @param frame Eingabebild im OpenCV-Format (cv::Mat).
+     * @param conf_threshold Mindestwahrscheinlichkeit fuer eine gueltige Erkennung.
+     * @param iou_threshold Schwellenwert fuer Non-Maximum Suppression zur Entfernung ueberlappender Bounding Boxes.
+     *
+     * @return Liste erkannter Objekte mit Position, Klasse und Confidence.
+     */
     std::vector<Detection> infer(cv::Mat& frame, float conf_threshold, float iou_threshold);
+
+    /**
+     * @brief Gibt das zuletzt erzeugte Letterbox-Bild zurueck.
+     *
+     * Das Bild entspricht der Modell-Eingabegroeße inklusive Padding.
+     *
+     * @return Vorverarbeitetes Bild fuer die YOLO-Inferenz.
+     */
     cv::Mat getLetterboxedFrame() const { return letterboxedFrame_; }
 
 private:
+    /**
+     * @brief Bereitet das Eingabebild fuer das YOLO-Modell vor.
+     *
+     * Fuehrt Skalierung, Normalisierung und Umwandlung des Bildes in ein
+     * ONNX-kompatibles Tensorformat durch.
+     *
+     * @param frame Originalbild als OpenCV-Matrix.
+     *
+     * @return Liste der erzeugten ONNX Runtime Eingabetensoren.
+     */
+
     std::vector<Ort::Value> preprocess(cv::Mat& frame);
+
+        /**
+     * @brief Bereitet das Eingabebild fuer das YOLO-Modell vor.
+     *
+     * Fuehrt Skalierung, Normalisierung und Umwandlung des Bildes in ein
+     * ONNX-kompatibles Tensorformat durch.
+     *
+     * @param frame Originalbild als OpenCV-Matrix.
+     *
+     * @return Liste der erzeugten ONNX Runtime Eingabetensoren.
+     */
+
     std::vector<Ort::Value> forward(std::vector<Ort::Value>& inputTensors);
+
+        /**
+     * @brief Bereitet das Eingabebild fuer das YOLO-Modell vor.
+     *
+     * Fuehrt Skalierung, Normalisierung und Umwandlung des Bildes in ein
+     * ONNX-kompatibles Tensorformat durch.
+     *
+     * @param frame Originalbild als OpenCV-Matrix.
+     *
+     * @return Liste der erzeugten ONNX Runtime Eingabetensoren.
+     */
     std::vector<Detection> postprocess(std::vector<Ort::Value>& outputTensors, float conf_threshold, float iou_threshold);
 
     Ort::Env env_{ nullptr };
@@ -49,6 +128,22 @@ private:
     cv::Size cvSize_;
     cv::Size rawImgSize_;
 
+    /**
+    * @brief Passt ein Bild mittels Letterbox-Verfahren an die Modellgroeße an.
+    *
+    * Das Seitenverhaeltnis bleibt erhalten. Fehlende Bereiche werden mit Padding
+    * aufgefuellt, damit das Bild der erwarteten YOLO-Eingangsgroeße entspricht.
+    *
+    * @param image Eingabebild.
+    * @param newShape Zielgroeße des Modells.
+    * @param color Padding-Farbe.
+    * @param auto_ Passt Padding an Modell-Stride an.
+    * @param scaleFill Erzwingt Skalierung ohne Padding.
+    * @param scaleUp Erlaubt Vergroeßerung des Bildes.
+    * @param stride Modellabhaengige Schrittweite.
+    *
+    * @return Vorbereitetes Bild in Modellgroeße.
+    */
 
     cv::Mat letterboxedFrame_;
     
@@ -181,6 +276,17 @@ private:
 
         return outimage;
     }
+    /**
+    * @brief Konvertiert ein OpenCV-Bild in ein YOLO-kompatibles Tensorformat.
+    *
+    * Normalisiert Pixelwerte auf [0,1] und konvertiert das Bild von HWC nach CHW.
+    *
+    * @param image Eingabebild.
+    * @param inputTensorShape Erwartete Tensorgroeße des Modells.
+    *
+    * @return Flattened Float-Tensor fuer ONNX Runtime.
+    */
+    
 
     std::vector<float> fill_blob(cv::Mat& image, std::vector<int64_t>& inputTensorShape) {
 
@@ -203,6 +309,11 @@ private:
 
         return blob;
     }
+    /**
+    * @brief Beschraenkt Bounding Boxes auf die Bildgrenzen.
+    *
+    * Verhindert ungueltige Koordinaten außerhalb des Bildbereichs.
+    */
 
     void clip_boxes(cv::Rect& box, const cv::Size& shape) {
         box.x = std::max(0, std::min(box.x, shape.width));
@@ -230,6 +341,15 @@ private:
             clip_boxes(box, shape);
         }
     }
+
+
+    /**
+    * @brief Skaliert Bounding Boxes von der Modellgroeße zurueck auf die Originalgroeße.
+    *
+    * Beruecksichtigt dabei die Skalierung und das Padding durch das Letterbox-Verfahren.
+    *
+    * @return Bounding Box im Koordinatensystem des Originalbildes.
+    */
 
      cv::Rect_<float> scale_boxes(const cv::Size& img1_shape, cv::Rect_<float>& box, const cv::Size& img0_shape,
         std::pair<float, cv::Point2f> ratio_pad = std::make_pair(-1.0f, cv::Point2f(-1.0f, -1.0f)), bool padding = true) {
