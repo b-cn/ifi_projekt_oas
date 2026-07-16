@@ -2,6 +2,13 @@ const express = require("express");
 const multer = require("multer");
 const FormData = require("form-data");
 const fetch = require("node-fetch").default;
+/*
+Dieses Skript startet einen Express-Server, der Bilddateien vom Frontend entgegennimmt
+und sie an einen separaten KI-Server zur Analyse weiterleitet. Die Datei wird mit multer
+im Arbeitsspeicher gespeichert und anschließend als FormData an den Analyse-Endpunkt
+gesendet. Dadurch dient dieser Server als Vermittler zwischen Benutzeroberfläche und
+Bildanalyse-Backend.
+*/
 
 const app = express();
 const port = 3000;
@@ -10,13 +17,15 @@ const upload = multer();
 
 app.use(express.static("public"));
 
+/*
+Diese Route verarbeitet den Upload eines einzelnen Bildes. Das Bild muss im Formularfeld
+"image" übergeben werden. multer liest die Datei ein und stellt sie über req.file bereit.
+Danach wird das Bild als FormData an den KI-Server weitergeleitet und das Analyseergebnis
+wird an den Client zurückgegeben.
+*/
+
 app.post("/upload", upload.single("image"), async (req, res) => {
   try {
-    // Dummy response (am samstag wird mit api gruppe dann gemergt)
-    // res.json({
-    //     position: "OK",
-    //     fazit: "Test erfolgreich (keine echte Analyse)"
-    // });
     const formData = new FormData();
 
     formData.append("image", req.file.buffer, {
@@ -35,11 +44,6 @@ app.post("/upload", upload.single("image"), async (req, res) => {
 
     const result = await response.json();
     res.json(result);
-    // const text = await response.text();
-    //
-    // console.log(text);
-    //
-    // res.send(text);
   } catch (error) {
     console.error("Fehler beim Upload/Analyse:", error.message);
 

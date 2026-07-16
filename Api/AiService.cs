@@ -10,8 +10,8 @@ public class AiService
    private string CheckOsForPythonCommand()
    {
       return OperatingSystem.IsMacOS() ? "python3" : "python";
-   }   
-   
+   }
+
    public async Task<IResult> ProcessImages(ClientInfoDTO upload)
    {
       //Speicherung der Bilder 
@@ -26,7 +26,7 @@ public class AiService
       var fileName = $"{upload.Id}_{upload.Image.FileName}";
 
       var fullPath = Path.Combine(path, fileName); //originalnamen behalten
-      
+
       await using (var fileStream = new FileStream(fullPath, FileMode.Create))
       {
          await upload.Image.CopyToAsync(fileStream);
@@ -37,10 +37,17 @@ public class AiService
       return Results.Ok(verdict);
    }
 
+   /*
+   Diese Methode startet das externe Python-Skript zur Bildanalyse und übergibt den Pfad des
+   zuvor gespeicherten Bildes als Parameter. Die Ausgabe des Python-Skripts wird aus der
+   Standardausgabe gelesen und als JSON in ein AiResult-Objekt umgewandelt. Abhängig vom
+   erkannten Ergebnis wird anschließend eine verständliche Antwort für das Frontend erzeugt.
+   Fehler aus dem Python-Prozess oder ungültige Ausgaben werden als Exception weitergegeben.
+   */
    public async Task<ResponseDTO> AnalysePosition(string imagePath)
    {
       string pyFileName = CheckOsForPythonCommand();
-      
+
       var startInfo = new ProcessStartInfo()
       {
          FileName = pyFileName,
@@ -69,7 +76,7 @@ public class AiService
          }
 
          var analysisResult = JsonSerializer.Deserialize<AiResult>(output) ?? throw new InvalidOperationException("Ungültige Ausgabe");
-         
+
          //Abghaengig von dem boolean werden unterschiedliche strings erscheinen bzw. an das Frotend weiter geleitet
          string message;
          string description;
@@ -85,7 +92,7 @@ public class AiService
             description = "Inkorrekt";
 
          }
-         
+
          return new ResponseDTO(
             analysisResult.Label,
             description,
@@ -102,7 +109,7 @@ public class AiService
 
    private record AiResult(
       [property: JsonPropertyName("result")] bool Label
-      //[property: JsonPropertyName("confidence")] double Confidence
+   //[property: JsonPropertyName("confidence")] double Confidence
    );
 
 }
