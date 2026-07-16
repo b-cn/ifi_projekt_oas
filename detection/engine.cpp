@@ -1,10 +1,24 @@
 #include "engine.hpp"
 
+/**
+ * Initialisiert die YOLO-Inferenzengine und laedt ein ONNX-Modell ueber die ONNX Runtime.
+ * Dabei wird die Ausfuehrungsumgebung (CPU oder CUDA), die Modell-Session sowie alle
+ * relevanten Modellinformationen aus den Metadaten aufgebaut.
+ *
+ * Aus den Modellinformationen werden unter anderem die Eingabegroeße, Klassenanzahl,
+ * Klassennamen und der Modelltyp ausgelesen. Diese Informationen werden spaeter fuer
+ * die Bildvorverarbeitung und Interpretation der Modellausgabe verwendet.
+ *
+ * @param modelPath Pfad zur ONNX-Datei des YOLO-Modells.
+ * @param logid Name der ONNX-Runtime Logging-Instanz.
+ * @param provider Ausfuehrungsbackend des Modells, z.B. "CUDA" fuer GPU-Beschleunigung oder CPU fuer Standardausfuehrung.
+ */
+
 YoloInferencer::YoloInferencer(std::wstring& modelPath, const char* logid, const char* provider)
     : env_(ORT_LOGGING_LEVEL_WARNING, logid) {
 
-    // Set session options
-    Ort::SessionOptions sessionOptions;
+    // Session Konfiguration fuer ONNX Runtime ertellen und Festlegung der Hardware-Beschleunigung
+    Ort::SessionOptions sessionOptions; 
     if (strcmp(provider, "CUDA") == 0) {
         OrtCUDAProviderOptions cudaOption;
         sessionOptions.AppendExecutionProvider_CUDA(cudaOption);
@@ -18,23 +32,25 @@ YoloInferencer::YoloInferencer(std::wstring& modelPath, const char* logid, const
     #ifdef _WIN32
     session_ = Ort::Session(env_, modelPath.c_str(), sessionOptions);
     #endif
-
-    // Aquire input names
+    
+    // Auslesen der Anzahl der Eingabetensoren des Modells; YOLO i.d.R Bildtensor
     std::vector<Ort::AllocatedStringPtr> inputNodeNameAllocatedStrings;
     Ort::AllocatorWithDefaultOptions input_names_allocator;
     auto inputNodesNum = session_.GetInputCount();
+
+    // Speicherung der Namen der Eingabetensoren fuer spaetere Zuordnung der Eingabedaten zur ONNX Runtime 
     for (int i = 0; i < inputNodesNum; i++) {
         auto input_name = session_.GetInputNameAllocated(i, input_names_allocator);
         inputNodeNameAllocatedStrings.push_back(std::move(input_name));
         inputNames_.push_back(inputNodeNameAllocatedStrings.back().get());
     }
 
-    // Convert input names to cstr
+    // Eingabenamen in C-Strings umwandeln
     for (const std::string& name : inputNames_) {
         inputNamesCStr_.push_back(name.c_str());
     }
 
-    // Aquire output names
+    // Ausgabenamen abrufen; Rohvorhersagen des YOLO-Netzwerks
     std::vector<Ort::AllocatedStringPtr> outputNodeNameAllocatedStrings;
     Ort::AllocatorWithDefaultOptions output_names_allocator;
     auto outputNodesNum = session_.GetOutputCount();
@@ -45,12 +61,12 @@ YoloInferencer::YoloInferencer(std::wstring& modelPath, const char* logid, const
         outputNames_.push_back(outputNodeNameAllocatedStrings.back().get());
     }
 
-    // Convert output names to cstr
+    // Ausgabenamen in C-Strings umwandeln fuer Modellinferenz
     for (const std::string& name : outputNames_) {
         outputNamesCStr_.push_back(name.c_str());
     }
 
-    // Aquire model metadata
+    // Auslesen der Metadaten des ONNX-Modells 
     model_metadata = session_.GetModelMetadata();
 
     Ort::AllocatorWithDefaultOptions metadata_allocator;
@@ -58,11 +74,12 @@ YoloInferencer::YoloInferencer(std::wstring& modelPath, const char* logid, const
     std::vector<std::string> metadata_keys;
     metadata_keys.reserve(metadataAllocatedKeys.size());
 
+    // lokale Liste aller verfuegbaren Metadaten-Schluessel
     for (const Ort::AllocatedStringPtr& allocatedString : metadataAllocatedKeys) {
         metadata_keys.emplace_back(allocatedString.get());
     }
 
-    // Parse metadata
+    // Auslesen einzelnen Metadatenwerte und Speicherung in einer Map
     for (const std::string& key : metadata_keys) {
         Ort::AllocatedStringPtr metadata_value = model_metadata.LookupCustomMetadataMapAllocated(key.c_str(), metadata_allocator);
         if (metadata_value != nullptr) {
@@ -71,10 +88,10 @@ YoloInferencer::YoloInferencer(std::wstring& modelPath, const char* logid, const
         }
     }
 
-    // Find the input size of the model
+    //Ermittelt die vom YOLO-Modell erwartete Eingabegroeße
     auto imgsz_item = metadata.find("imgsz");
     if (imgsz_item != metadata.end()) {
-        // parse it and convert to int iterable
+        // Parsen und in ein Iterable von Integern umwandeln
         std::vector<int> imgsz = convertStringVectorToInts(parseVectorString(imgsz_item->second));
         if (imgsz_.empty()) {
             imgsz_ = imgsz;
@@ -84,7 +101,7 @@ YoloInferencer::YoloInferencer(std::wstring& modelPath, const char* logid, const
         std::cerr << "Warning: Cannot get imgsz value from metadata" << std::endl;
     }
 
-    // For yolo this is normally 32 but get it anyway
+    // Liest den Stride-Wert des Modells aus; bei YOLO normalerweise 32
     auto stride_item = metadata.find("stride");
     if (stride_item != metadata.end()) {
         // parse it and convert to int iterable
@@ -97,16 +114,16 @@ YoloInferencer::YoloInferencer(std::wstring& modelPath, const char* logid, const
         std::cerr << "Warning: Cannot get stride value from metadata" << std::endl;
     }
 
-    // For the names of the classes
+    // laedt die Zuordnung zwischen Klassen-ID und Klassenname aus den Modellmetadaten.
     auto names_item = metadata.find("names");
     if (names_item != metadata.end()) {
-        // parse it and convert to int iterable
+        // Parsen und in ein Iterable von Integern umwandeln
         std::unordered_map<int, std::string> names = parseNames(names_item->second);
         //std::cout << "***Names from metadata***" << std::endl;
         for (const auto& pair : names) {
             //std::cout << "Key: " << pair.first << ", Value: " << pair.second << std::endl;
         }
-        // set it here:
+        
         if (names_.empty()) {
             names_ = names;
         }
@@ -115,7 +132,7 @@ YoloInferencer::YoloInferencer(std::wstring& modelPath, const char* logid, const
         //std::cerr << "Warning: Cannot get names value from metadata" << std::endl;
     }
 
-    // Determine the task (We want detect)
+    // Auslesen des Modelltyps; in unserem Fall detect
     auto task_item = metadata.find("task");
     if (task_item != metadata.end()) {
         std::string task = std::string(task_item->second);
@@ -128,7 +145,7 @@ YoloInferencer::YoloInferencer(std::wstring& modelPath, const char* logid, const
         std::cerr << "Warning: Cannot get task value from metadata" << std::endl;
     }
 
-    // Aquire number of classes
+    // Anzahl der Klassen ermitteln
     if (nc_ == -1 && names_.size() > 0) {
         nc_ = names_.size();
     }
@@ -136,67 +153,94 @@ YoloInferencer::YoloInferencer(std::wstring& modelPath, const char* logid, const
         std::cerr << "Warning: Cannot get nc value from metadata (probably names wasn't set)" << std::endl;
     }
 
-    // Setup the desired input shape
+    // Gewuenschte Eingabeform festlegen
     if (!imgsz_.empty() && inputTensorShape_.empty())
     {
         inputTensorShape_ = { 1, ch_, imgsz_[0], imgsz_[1] };
     }
 
-    // Setup the CV resizer
+    // CV resizer anpassen
     if (!imgsz_.empty())
     {
         cvSize_ = cv::Size(imgsz_[1], imgsz_[0]);
     }
 }
 
-// Destructor for the class
+// Destruktor der Klasse: ONNX-Runtime-Objekte geben ihre Ressourcen automatisch ueber RAII frei.
 YoloInferencer::~YoloInferencer() {
-    // The Ort::Session and other Ort:: objects will automatically release resources upon destruction
-    // due to their RAII design.
+
 }
 
-// This function does the preprocessing of the image and returns the tensor
+/**
+ * Bereitet ein Eingabebild fuer die YOLO-Inferenz vor.
+ * Das Bild wird in das benoetigte Farbformat konvertiert, mittels Letterbox an die
+ * Modellgroeße angepasst und anschließend in einen Tensor fuer ONNX Runtime umgewandelt.
+ *
+ * @param frame Eingabebild im OpenCV BGR-Format.
+ * @return Vorbereiteter Eingabetensor fuer ONNX Runtime
+ */
 std::vector<Ort::Value> YoloInferencer::preprocess(cv::Mat& frame) {
 
-    // This isn't actually used until the postprocess function
-    // So if u multithread in the future, this will have to move
+    // Originalgroeße speichern, damit Bounding Boxes nach der Inferenz zurueckskaliert werden koennen.
     rawImgSize_ = frame.size();
 
     cv::Mat coloured_frame;
-    cv::cvtColor(frame, coloured_frame, cv::COLOR_BGR2RGB);  // Convert to the RGB color space (I think this is correct but dont quote me)
+    // OpenCV verwendet BGR, YOLO erwartet RGB-Eingaben.
+    cv::cvtColor(frame, coloured_frame, cv::COLOR_BGR2RGB); 
 
     const bool auto_ = false;
     const bool scalefill_ = false;
     cv::Mat letterbox_image = letterbox(coloured_frame, cvSize_, cv::Scalar(), auto_, scalefill_, true, stride_);
 
+    // Wandelt das Bild in ein Float-Array fuer den Eingangstensor um
     std::vector<float> blob = fill_blob(letterbox_image, inputTensorShape_);
 
     int64_t inputTensorSize = vector_product(inputTensorShape_);
 
-    inputTensorValues_.resize(inputTensorSize); // Use a member variable to keep it in scope
+    inputTensorValues_.resize(inputTensorSize); // Speichert die Tensorwerte dauerhaft in der Klassenvariable
     std::copy(blob.begin(), blob.begin() + inputTensorSize, inputTensorValues_.begin());
 
     std::vector<Ort::Value> inputTensors;
-    Ort::MemoryInfo memoryInfo = Ort::MemoryInfo::CreateCpu(OrtAllocatorType::OrtArenaAllocator, OrtMemType::OrtMemTypeDefault);
+    Ort::MemoryInfo memoryInfo = Ort::MemoryInfo::CreateCpu(OrtAllocatorType::OrtArenaAllocator, OrtMemType::OrtMemTypeDefault); // Erstellt einen CPU-Tensor fuer die ONNX Runtime
     inputTensors.push_back(Ort::Value::CreateTensor<float>(memoryInfo, inputTensorValues_.data(), inputTensorSize, inputTensorShape_.data(), inputTensorShape_.size()));
 
     return inputTensors;
 }
 
-// This function does the forward pass and returns the tensor
+/**
+ * Fuehrt die eigentliche Modellinferenz durch.
+ * Der vorbereitete Eingabetensor wird an die ONNX Runtime uebergeben und die
+ * Rohdaten der Modellvorhersage zurueckgegeben.
+ *
+ * @param inputTensors Vorbereitete Eingabetensoren aus preprocess().
+ * @return Rohoutput des YOLO-Modells.
+ */
+
 std::vector<Ort::Value> YoloInferencer::forward(std::vector<Ort::Value>& inputTensors) {
     return session_.Run(Ort::RunOptions{ nullptr }, inputNamesCStr_.data(), inputTensors.data(), inputNamesCStr_.size(), outputNamesCStr_.data(), outputNamesCStr_.size());
 }
 
-// This function does the postprocessing of the output and returns the detections
-std::vector<Detection> YoloInferencer::postprocess(std::vector<Ort::Value>& outputTensors, float conf_threshold, float iou_threshold) {
+ /**
+ * Verarbeitet die Rohdaten des YOLO-Modells und erzeugt finale Erkennungen.
+ * Schwache Erkennungen werden ueber den Confidence Threshold entfernt.
+ * ueberlappende Bounding Boxes werden anschließend durch Non-Maximum Suppression entfernt.
+ *
+ * @param outputTensors Rohoutput des YOLO-Modells.
+ * @param conf_threshold Mindestwahrscheinlichkeit einer Erkennung.
+ * @param iou_threshold Grenzwert fuer ueberlappende Bounding Boxes.
+ *
+ * @return Liste erkannter Objekte.
+ * Hinweis: Große Hilfestellung: @FourierMourier from https://github.com/FourierMourier/yolov8-onnx-cpp
+ */
 
-    // ngl have this shit is voodoo but it works thanks again @FourierMourier from https://github.com/FourierMourier/yolov8-onnx-cpp
+std::vector<Detection> YoloInferencer::postprocess(std::vector<Ort::Value>& outputTensors, float conf_threshold, float iou_threshold) {
 
     float* data = outputTensors[0].GetTensorMutableData<float>();
     std::vector<int64_t> outputShape = outputTensors[0].GetTensorTypeAndShapeInfo().GetShape();
 
-    cv::Mat output0 = cv::Mat(cv::Size((int)outputShape[2], (int)outputShape[1]), CV_32F, data).t();  // [bs, features, preds_num]=>[bs, preds_num, features]
+    //aendert die Darstellung des Outputs von [Batch, Features, Anzahl Vorhersagen]
+    // zu [Anzahl Vorhersagen, Features]
+    cv::Mat output0 = cv::Mat(cv::Size((int)outputShape[2], (int)outputShape[1]), CV_32F, data).t();
 
     std::vector<int> class_ids;
     std::vector<float> confidences;
@@ -206,6 +250,7 @@ std::vector<Detection> YoloInferencer::postprocess(std::vector<Ort::Value>& outp
     int rows = output0.rows;
     float* pdata = (float*)output0.data;
 
+    // Durchlaeuft alle vom Modell erzeugten Kandidaten.
     for (int i = 0; i < rows; ++i) {
         cv::Mat scores(1, nc_, CV_32FC1, pdata + 4);
         double max_conf;
@@ -213,12 +258,15 @@ std::vector<Detection> YoloInferencer::postprocess(std::vector<Ort::Value>& outp
 
         minMaxLoc(scores, nullptr, &max_conf, nullptr, &class_id);
 
-        if (max_conf > conf_threshold) {
+        if (max_conf > conf_threshold) { // Nur ausreichend sichere Erkennungen werden uebernommen.
             class_ids.push_back(class_id.x);
             confidences.push_back((float)max_conf);
-
+            
+            // YOLO liefert Mittelpunkt, Breite und Höhe der Bounding Box.
             float out_w = pdata[2];
             float out_h = pdata[3];
+
+            // Umwandlung in linke obere Ecke + Breite/Höhe.
             float out_left = std::max((pdata[0] - 0.5f * out_w), 0.0f);
             float out_top = std::max((pdata[1] - 0.5f * out_h), 0.0f);
             cv::Rect_<float> bbox = cv::Rect_<float>(out_left, out_top, (out_w + 0.5), (out_h + 0.5));
@@ -249,7 +297,14 @@ std::vector<Detection> YoloInferencer::postprocess(std::vector<Ort::Value>& outp
     return detections;
 }
 
-// This function does the whole inference, and is publicly accessible, acting as a main
+/**
+ * Diese Funktion fuehrt die gesamte Inferenz durch, ist oeffentlich zugaenglich und fungiert als Hauptfunktion.
+ * @param frame Eingabebild, welches analysiert werden soll.
+ * @param conf_threshold Mindestkonfidenz einer Erkennung.
+ * @param iou_threshold Schwellenwert fuer Non-Maximum Suppression.
+ *
+ * @return Liste aller erkannten Objekte.
+ */
 std::vector<Detection> YoloInferencer::infer(cv::Mat& frame, float conf_threshold, float iou_threshold) {
 
     std::vector<Ort::Value> inputTensors = preprocess(frame);
