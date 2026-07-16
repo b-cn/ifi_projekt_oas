@@ -155,7 +155,7 @@ std::array<cv::Point2f, 2> calibrate_line(const std::string& image_path) {
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {
-        std::cerr << "Usage: " << argv[0] << " <image_path>" << std::endl;
+        std::cerr << "Nutzung: " << argv[0] << " <image_path>" << std::endl;
         return 1;
     } 
 

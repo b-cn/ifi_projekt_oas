@@ -19,7 +19,7 @@ except FileNotFoundError as e:
     sys.exit(1)
     
 except Exception as e:
-    error_response = {"error": f"Failed to import mask_utils: {str(e)}"}
+    error_response = {"error": f"mask_utils Importierung fehlgeschlagen: {str(e)}"}
     print(json.dumps(error_response), file=sys.stderr)
     sys.exit(1)
 
@@ -107,15 +107,15 @@ def draw_results(image_bgr, detections, p1, p2):
 def main():
     # sys.argv[1] enthält den Bildpfad, der beim Skriptaufruf übergeben wird.
     if len(sys.argv) < 2:
-        raise ValueError("No image path provided")
+        raise ValueError("kein Bildpfad gegeben")
     
     if not os.path.exists(sys.argv[1]):
-        raise FileNotFoundError(f"Image not found: {sys.argv[1]}")
+        raise FileNotFoundError(f"Bild wurde nicht gefunden: {sys.argv[1]}")
 
    
     image_bgr = cv2.imread(sys.argv[1])
     if image_bgr is None:
-        raise ValueError(f"Failed to load image: {sys.argv[1]}")
+        raise ValueError(f"Bild wurde nicht geladen: {sys.argv[1]}")
 
     
     output_dir = os.path.join(os.path.dirname(__file__), "output")
@@ -124,7 +124,10 @@ def main():
 
     
     if not os.path.exists(CALIB_FILE):
-        raise FileNotFoundError(f"Calibration file not found: {CALIB_FILE}")
+        raise FileNotFoundError(f"Calibration Datei wurde nicht gefunden: {CALIB_FILE}")
+    
+    if os.path.getsize(CALIB_FILE) < 3:
+        raise RuntimeError("JSON Datei ist leer")
 
     with open(CALIB_FILE, "r") as f:
         data = json.load(f)
