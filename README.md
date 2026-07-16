@@ -29,10 +29,10 @@ Dieses Projekt nutzt Code und Konzepte aus folgenden Open-Source-Repository:
 Für dieses Projekt werden folgende Komponenten benötigt:
 
 - [ONNX Runtime](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime)
-- [OpenCV](https://docs.opencv.org/2.4.13.7/doc/tutorials/introduction/windows_visual_studio_Opencv/windows_visual_studio_Opencv.html)
+- [OpenCV](https://docs.opencv.org/4.0.0/index.html) (mind. Version 4)
 - [Microsoft Visual C++ (MSVC)](https://code.visualstudio.com/docs/cpp/config-msvc)
-- [.NET SDK](https://learn.microsoft.com/en-us/dotnet/core/install/windows) (für die API)
-- [Node.js](https://nodejs.org/en/download) (für das Frontend)
+- [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) (für die API)
+- [Node.js](https://nodejs.org/en/download) (mind. Version 24 für das Frontend)
 
 ## Programm starten
 
