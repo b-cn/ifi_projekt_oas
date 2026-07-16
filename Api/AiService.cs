@@ -53,6 +53,10 @@ public class AiService
         {
             string appName = CheckOs();
             var exePath = $"../detection/{appName}";
+            if (!File.Exists(exePath)) 
+            {
+               throw new FileNotFoundException(".exe Datei wurde nicht gefunden");
+            }
             var startInfo = new ProcessStartInfo()
             {
                 FileName = exePath,
@@ -107,7 +111,7 @@ public class AiService
         }
         catch (Exception e)
         {
-            throw new Exception(e.Message);
+            throw new Exception("Fehler: " + e.Message);
         }
 
     }
