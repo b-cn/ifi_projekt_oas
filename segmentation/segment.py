@@ -90,8 +90,6 @@ def draw_results(image_bgr, detections, p1, p2):
         mask = det["mask"]
         line_res = det["line_res"]
 
-        # Wenn die Maske unterhalb bzw. im kritischen Bereich der Linie liegt,
-        # wird sie rot eingefärbt, sonst grün.
         crossing = line_res and line_res["any_below"]
         mask_color = (0, 0, 200) if crossing else (0, 200, 0)
 
@@ -114,17 +112,17 @@ def main():
     if not os.path.exists(sys.argv[1]):
         raise FileNotFoundError(f"Image not found: {sys.argv[1]}")
 
-    # Bild mit OpenCV laden.
+   
     image_bgr = cv2.imread(sys.argv[1])
     if image_bgr is None:
         raise ValueError(f"Failed to load image: {sys.argv[1]}")
 
-    # Ausgabepfad für das visualisierte Maskenbild erzeugen.
+    
     output_dir = os.path.join(os.path.dirname(__file__), "output")
     os.makedirs(output_dir, exist_ok=True)
     output_path = os.path.join(output_dir, os.path.basename(sys.argv[1]).split('.')[0] + "_mask.jpg")
 
-    # Prüfen, ob die Kalibrierdatei vorhanden ist.
+    
     if not os.path.exists(CALIB_FILE):
         raise FileNotFoundError(f"Calibration file not found: {CALIB_FILE}")
 
@@ -136,8 +134,7 @@ def main():
     # Automatischer download von YOLOv8-seg.
     yolo = YOLO("yolov8l-seg.pt")
 
-    # Objekterkennung und Segmentierung auf dem Eingabebild ausführen.
-    # verbose=False unterdrückt Konsolenausgaben.
+   
     results = yolo(image_bgr, conf=CONF_THRESHOLD, verbose=False)[0]
 
     detections = []
@@ -157,13 +154,12 @@ def main():
             mask.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST
         ).astype(bool)
 
-        # FIXED: Removed duplicate mask resize
 
         # Optional könnten die Koordinaten der Bounding Box extrahiert werden.
         # x1, y1, x2, y2 = [int(v) for v in box_name.xyxy[0].tolist()]
         mask_uint8 = mask.astype("uint8")
 
-        # Prüft, ob die Maske relativ zur Linie in einem kritischen Bereich liegt.
+        
         line_res = check_mask_vs_line(mask_uint8, p1, p2)
 
         detections.append(
@@ -176,15 +172,15 @@ def main():
             }
         )
 
-        # Wenn mindestens ein Objekt unterhalb der Linie liegt, wird das Gesamtergebnis auf False gesetzt.
+       
         if line_res and line_res["any_below"]:
             response_bool = False
 
-    # Check detections AFTER the loop (moved outside)
+    
     if not detections:
         raise RuntimeError("Keine LKW Fahrzeuge wurden erkannt")
     
-    # Ergebnisbild mit farbigen Masken und Referenzlinie erzeugen, speichern und JSON-Ausgabe für nachgelagerte Systeme oder API-Verarbeitung erzeugen.
+    
     result_img = draw_results(image_bgr, detections, p1, p2)
     cv2.imwrite(output_path, result_img)
     
@@ -192,7 +188,6 @@ def main():
 
 
 # ── Main ─────────────────────────────────────────────────────
-# wird nur ausgeführt, wenn das Skript direkt gestartet wird.
 if __name__ == "__main__":
     try:
         result = main()
