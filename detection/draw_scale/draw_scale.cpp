@@ -16,30 +16,20 @@ struct ScaleData { //statt globale variablen werden alle relevanten Informatione
 };
 
 /**
- * Diese Methode stellt eine Callback-Funktion fuer Mausereignisse innerhalb des OpenCV-Fensters zur verfuegung. 
- * Bei einem Linksklick wird die aktuelle Mausposition als Kalibrierungspunkt gespeichert und direkt im Bild markiert. 
- * Nach Auswahl mehrerer Punkte
- * werden Verbindungslinien zwischen den Punkten gezeichnet. Sobald vier Punkte gesetzt wurden, wird der
- * definierte Bereich geschlossen und ein Hinweis zum Speichern eingeblendet.
+ * Verarbeitet Mausereignisse im Kalibrierungsfenster.
+ * Jeder Linksklick fuegt einen neuen Kalibrierungspunkt hinzu.
+ * Die Punkte werden direkt im Bild markiert und miteinander verbunden.
+ * Nach Auswahl des vierten Punktes wird die Flaeche geschlossen.
  *
- * @param event Typ des ausgeloesten Mausereignisses (hier wird ausschließlich ein linker Mausklick verarbeitet).
+ * Der aktuelle Zustand wird ueber userdata uebergeben, da OpenCV Callback-
+ * Funktionen keinen direkten Zugriff auf Klassen- oder Funktionsvariablen haben.
+ *
+ * @param event Typ des Mausereignisses.
  * @param x X-Koordinate des Mauszeigers im Bild.
  * @param y Y-Koordinate des Mauszeigers im Bild.
- * @param userdata Zeiger auf die aktuelle ScaleData-Struktur, um den Zustand der Punktauswahl zu verwalten.
- */ 
-
-/**
-* Die onMouse Methode  verarbeitet Mausereignisse innerhalb des Kalibrierungsfensters.
-* Bei einem Linksklick wird die aktuelle Mausposition als Kalibrierungspunkt gespeichert, 
-* im Bild markiert und mit den bereits ausgewaehlten Punkten verbunden.
-* ueber den Parameter `userdata` wird eine Instanz der Klasse uebergeben, sodass der aktuelle Zustand der Kalibrierung aktualisiert
-* werden kann.
-*
-* @param event Ausgeloestes Mausereignis.
-* @param x X-Koordinate des Mauszeigers.
-* @param y Y-Koordinate des Mauszeigers.
-* @param userdata Zeiger auf die aktuelle ScaleData-Instanz.
-*/
+ * @param flags Nicht verwendete OpenCV-Flags.
+ * @param userdata Zeiger auf die aktuelle ScaleData-Instanz.
+ */
 void onMouse(int event, int x, int y, int, void* userdata)
 {
     ScaleData* scale = static_cast<ScaleData*>(userdata); //void* in ScaleData* umwandeln, pointer auf state struct (keine kopie)
@@ -54,24 +44,22 @@ void onMouse(int event, int x, int y, int, void* userdata)
     if (scale->count == 4) {
         cv::line(scale->img, scale->scale_points[3], scale->scale_points[0], {0, 200, 255}, 2); 
         cv::putText(scale->img, "Druecke 's' zum Speichern", {10, scale->img.rows - 20}, cv::FONT_HERSHEY_SIMPLEX, 0.5, {0, 255, 0}, 2);
-    } //reset taste todo
+    }
 
     cv::imshow(scale->name, scale->img);  //Bild aktualisieren        
 }
 
 /**
 * Laedt das angegebene Bild, skaliert es auf eine feste Groeße und oeffnet eine interaktive Oberflaeche zur Auswahl von vier Kalibrierungspunkten.
-* Nach erfolgreicher Auswahl werden die Bildkoordinaten als Array
-* zurueckgegeben.
+* Nach erfolgreicher Auswahl werden die Bildkoordinaten als Array zurueckgegeben.
 *
 * @param image_path Pfad zum Eingabebild.
-* @return Array mit den vier ausgewaehlten Kalibrierungspunkten. Kann das
-* Bild nicht geladen werden, wird ein leeres Array zurueckgegeben.
+* @return Array mit den vier ausgewaehlten Kalibrierungspunkten. Kann das Bild nicht geladen werden, wird ein leeres Array zurueckgegeben.
 */
 
 std::array<cv::Point2f, 4> draw_scale(const std::string& image_path) {
     ScaleData scale;
-    scale.img = cv::imread(image_path); // Bild laden
+    scale.img = cv::imread(image_path); 
     if (scale.img.empty()) {
         std::cerr << "Fehler beim Laden des Bildes: " << image_path << std::endl;
         return {};
@@ -79,10 +67,10 @@ std::array<cv::Point2f, 4> draw_scale(const std::string& image_path) {
     int new_width = 640;
     int new_height = 480;
  
-    // Create an empty Mat object for the resized image
+    // Erstelle ein leeres Mat-Objekt fuer das skalierte Bild
     cv::Mat resized_image;
  
-    // Resize the image
+    // Bildgroeße anpassen
     cv::resize(scale.img, resized_image, cv::Size(new_width, new_height));
 
     scale.img = resized_image;
@@ -110,15 +98,18 @@ std::array<cv::Point2f, 4> draw_scale(const std::string& image_path) {
     return scale.scale_points; // Array mit den vier ausgewaehlten Kalibrierungspunkten oder leeres Array bei fehlgeschlagenen Laden
 }
 
+
 /**
-* Einstiegspunkt des Programms. Der Bildpfad wird aus den
-* Kommandozeilenargumenten gelesen, anschließend wird die Kalibrierung
-* gestartet und die ausgewaehlten Koordinaten im JSON-Format gespeichert.
-*
-* @param argc Anzahl der uebergebenen Kommandozeilenargumente.
-* @param argv Feld mit den Kommandozeilenargumenten, wobei `argv[1]` den Pfad zum Eingabebild enthaelt.
-* @return 0 bei erfolgreicher Ausfuehrung, andernfalls ein Fehlercode.
-*/
+ * Programmeinstieg.
+ *
+ * Startet die manuelle Definition des Erkennungsbereichs und speichert
+ * die ausgewaehlten Koordinaten fuer die spaetere Bildanalyse.
+ *
+ * @param argc Anzahl der Kommandozeilenargumente.
+ * @param argv Kommandozeilenargumente.
+ *
+ * @return 0 bei erfolgreicher Ausfuehrung, sonst Fehlercode.
+ */
 
 int main(int argc, char* argv[])
 {
