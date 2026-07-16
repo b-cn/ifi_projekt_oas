@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!response.ok) {
         console.log(JSON.stringify(result))
         positionBox.style.color = "red";
-        const error = result.errors?.Image?.[0] ?? result.detail;
+        const error = result.error ?? result.errors?.Image?.[0] ?? result.detail ?? "Fehler";
         positionBox.innerText = error;
         return;
       }

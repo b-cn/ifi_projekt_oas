@@ -31,7 +31,14 @@ app.post("/upload", upload.single("image"), async (req, res) => {
 
     return res.json(result);
   } catch (error) {
-    console.error(error);
+    console.error("Fehler beim Upload/Analyse:", error.message);
+
+    if (error.code === "ECONNREFUSED" || error.message.includes("fetch failed")) {
+      return res.status(503).json({
+        error: "KI-Server wurde noch nicht gestartet!"
+      });
+    }
+
     return res.status(500).json({ error: "Analyse fehlgeschlagen" });
   }
 });
