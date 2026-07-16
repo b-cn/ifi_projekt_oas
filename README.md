@@ -19,13 +19,13 @@ Das System ermöglicht es dem Benutzer, interaktiv eine **Waage** (Erkennungsber
   * **Feedback & Export:** Gibt das Prüfergebnis als JSON-Response aus und speichert ein annotiertes Ergebnisbild unter ```outputs/```.
 
 ## Credits
-Dieses Projekt nutzt Code und Konzepte aus folgenden Open-Source-Repository:
+Dieses Projekt nutzt Code und Konzepte aus folgendem Open-Source-Repository:
 
 * **YOLOv8 ONNX Runtime C++ Implementation**
   * Entwickelt von [K4HVH](https://github.com/K4HVH/YOLOv8-ONNXRuntime-CPP)
   * Diente als fundamentale Basis für die Integration der ONNX Runtime in unserem C++ Projekt.
 
-## Vorraussetzungen
+## Voraussetzungen
 Für dieses Projekt werden folgende Komponenten benötigt:
 
 - [ONNX Runtime](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime)
@@ -38,18 +38,17 @@ Für dieses Projekt werden folgende Komponenten benötigt:
 
 ### Waage einzeichnen
 
-1. Über den Terminal zu ```draw_scale``` navigieren
+1. Über das Terminal zu ```draw_scale``` navigieren
 
 ```bash
-cd .\detection\
-cd .\draw_scale\
+cd .\detection\draw_scale\
 ```
 
 2. ```draw_scale``` ausführen
 ```bash
 .\draw_scale.exe ..\BeispielBild.jpg
 ```
-3. Zu ```main``` navigieren
+3. Zurück zum Verzeichnis ```detection``` navigieren
 ```bash
 cd ..
 ```
@@ -59,7 +58,7 @@ cd ..
 ```
 
 ### Api starten
-1. Über den Terminal zum ```api``` Verzeichnis navigieren
+1. Über das Terminal zum ```api```-Verzeichnis navigieren
 
 ```bash
 cd .\api\
@@ -70,7 +69,7 @@ dotnet run
 ```
 
 ### Frontend starten
-1. Über den Terminal zum ```frontend``` Verzeichnis navigieren
+1. Über das Terminal zum ```frontend```-Verzeichnis navigieren
 
 ```bash
 cd .\frontend\
