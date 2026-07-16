@@ -45,7 +45,7 @@ def line_y_at_x(x, p1, p2):
     :param int x: x-Koordinate, für die der y-Wert berechnet werden soll.
     :param int p1: erster Punkt der Linie als Tupel oder Liste, z. B. (x1, y1).
     :param int p2: zweiter Punkt der Linie als Tupel oder Liste, z. B. (x2, y2).
-    :return
+    :return: int, Ergebnis der Geradengleichung
     """
     x1, y1 = p1
     x2, y2 = p2
