@@ -124,7 +124,7 @@ std::array<cv::Point2f, 2> calibrate_line(const std::string& image_path) {
 
         
         else if (key == 'r') {
-´            scale.count = 0;
+            scale.count = 0;
             scale.scale_points = {};
 
             scale.img = cv::imread(image_path);
