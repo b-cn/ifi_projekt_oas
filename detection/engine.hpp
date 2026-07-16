@@ -6,20 +6,19 @@
 #include <vector>
 #include <regex>
 
-// Strukturierte Speicherung eines erkannten Obejktes
+// Speichert das Ergebnis einer einzelnen Objekterkennung
 struct Detection {
     cv::Rect box;
     int class_id;
     float confidence;
 };
 
- /**
- * Klasse zur Durchfuehrung einer YOLO-Objekterkennung mit ONNX Runtime.
- * Die Klasse kapselt den kompletten Ablauf der Inferenz:
- * Laden des Modells, Vorverarbeitung des Bildes, Ausfuehrung des neuronalen Netzes
- * und Verarbeitung der Modell-Ausgabe.
- * Die eigentliche Implementierung befindet sich in engine.cpp.
- * Diese Datei definiert nur die Schnittstelle und benoetigte Daten.
+/**
+ * Kapselt die YOLO-Inferenz über ONNX Runtime.
+ *
+ * Die Klasse übernimmt Modellinitialisierung,
+ * Bildvorverarbeitung, Netzwerkausführung und
+ * Nachverarbeitung der Erkennungsergebnisse.
  */
 
 class YoloInferencer {
@@ -82,14 +81,13 @@ private:
     cv::Size cvSize_;
     cv::Size rawImgSize_;
 
-    cv::Mat letterboxedFrame_; //Zwischengespeichertes Bild nach Letterbox-Anpassung.
+    cv::Mat letterboxedFrame_; //Zwischengespeichertes Bild nach Letterbox-Anpassung
     
     
     /*
      * Hilfsfunktionen:
      * Diese Funktionen unterstuetzen die Verarbeitung des YOLO-Modells,
-     * z.B. Umwandlung der Metadaten, Tensor-Erstellung und Skalierung
-     * der Bounding Boxes.
+     * z.B. Metadatenverarbeitung, Tensor-Erstellung und Skalierung der Bounding Boxes.
      * Hinweis: folgende Quelle wurde verwendet: https://github.com/FourierMourier/yolov8-onnx-cpp
      */
 
@@ -148,7 +146,7 @@ private:
         return result;
     }
     
-    // Berechnet die Anzahl der Elemente eines Tensors.
+    // Berechnet die Gesamtanzahl der Tensorwerte aus allen Dimensionen
     int64_t vector_product(const std::vector<int64_t>& vec) {
         int64_t result = 1;
         for (int64_t value : vec) {
@@ -160,7 +158,7 @@ private:
     //voher: const int& DEFAULT_LETTERBOX_PAD_VALUE = 114;
     const int DEFAULT_LETTERBOX_PAD_VALUE = 114;
 
-    // Passt ein Bild proportional an die Modellgroeße an.
+    // Passt ein Bild proportional an die Modellgroeße an, bei ehaltenen Seitenverhaltnis 
     cv::Mat letterbox(const cv::Mat& image, const cv::Size& newShape, cv::Scalar_<double> color, bool auto_, bool scaleFill, bool scaleUp, int stride) {
 
         cv::Mat outimage;
@@ -250,7 +248,7 @@ private:
         return blob;
     }
  
-    // Begrenzung von Bounding Boxes auf gueltige Bildbereiche.
+    // Begrenzung von Bounding Boxes auf gueltige Bildbereiche
     void clip_boxes(cv::Rect& box, const cv::Size& shape) {
         box.x = std::max(0, std::min(box.x, shape.width));
         box.y = std::max(0, std::min(box.y, shape.height));

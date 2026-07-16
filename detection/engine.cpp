@@ -298,13 +298,14 @@ std::vector<Detection> YoloInferencer::postprocess(std::vector<Ort::Value>& outp
 }
 
 /**
- * Diese Funktion fuehrt die gesamte Inferenz durch, ist oeffentlich zugaenglich und fungiert als Hauptfunktion.
+ * Führt die komplette YOLO-Pipeline aus: Vorverarbeitung, Modellinferenz und Nachverarbeitung.
  * @param frame Eingabebild, welches analysiert werden soll.
  * @param conf_threshold Mindestkonfidenz einer Erkennung.
  * @param iou_threshold Schwellenwert fuer Non-Maximum Suppression.
  *
  * @return Liste aller erkannten Objekte.
  */
+
 std::vector<Detection> YoloInferencer::infer(cv::Mat& frame, float conf_threshold, float iou_threshold) {
 
     std::vector<Ort::Value> inputTensors = preprocess(frame);
