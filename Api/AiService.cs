@@ -44,7 +44,7 @@ public class AiService
       var startInfo = new ProcessStartInfo()
       {
          FileName = pyFileName,
-         Arguments = $"../app/predict.py \"{imagePath}\"",
+         Arguments = $"../classification/predict.py \"{imagePath}\"",
          UseShellExecute = false,
          RedirectStandardOutput = true,
          RedirectStandardError = true,
