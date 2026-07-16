@@ -35,13 +35,18 @@ app.UseHttpsRedirection(); //https umleitung
 
 app.MapPost("/analyse", async (AiService aiService, [FromForm] ReceiveClientInfoDTO image) =>
 {
+    try{
     var clientInfo = new ClientInfoDTO(
     Guid.NewGuid(),
     image.Image
 );
     return await aiService.ProcessImages(clientInfo);
+    }
+            catch (Exception e)
+        {
+            return Results.Problem(detail: e.Message, statusCode: 500);
+        }
 })
-//todo : update in api and frontend
 .DisableAntiforgery();
 
 

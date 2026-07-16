@@ -32,18 +32,18 @@ document.addEventListener("DOMContentLoaded", function () {
         body: formData,
       });
 
+      const result = await response.json();
+
       if (!response.ok) {
-        const invalidFileFormatResult = await response.json();
-        console.log(JSON.stringify(invalidFileFormatResult))
+        console.log(JSON.stringify(result))
         positionBox.style.color = "red";
-        positionBox.innerText = invalidFileFormatResult.errors.Image[0];
-        // return;
+        const error = result.errors?.Image?.[0] ?? result.detail;
+        positionBox.innerText = error;
+        return;
         throw new Error("Serverfehler");
       }
   
-      const dtoResult = await response.json();
-
-      if(dtoResult.label )
+      if(result.label)
       {
         positionBox.style.color = "green";
 
@@ -51,12 +51,11 @@ document.addEventListener("DOMContentLoaded", function () {
         positionBox.style.color = "red";
 
       }
-      positionBox.innerText = "Position: " + dtoResult.description;
+      positionBox.innerText = "Position: " + result.description;
   
-      //finalBox.innerText = dtoResult.label.toString();
-      finalBox.innerText = dtoResult.message;
+      finalBox.innerText = result.message;
     } catch (error) {
-      finalBox.innerText = "Fehler bei der Analyse!";
+      finalBox.innerText = "Fehler";
       console.error(error);
     }
   };

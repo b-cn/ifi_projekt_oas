@@ -99,24 +99,27 @@ def draw_results(image_bgr, detections, p1, p2):
     draw_line(overlay, p1, p2)
     return overlay
 
-
-# ── Main ─────────────────────────────────────────────────────
-# wird nur ausgeführt, wenn das Skript direkt gestartet wird.
-if __name__ == "__main__":
-
+def main():
     # sys.argv[1] enthält den Bildpfad, der beim Skriptaufruf übergeben wird.
+    if len(sys.argv) < 2:
+        raise ValueError("No image path provided")
+    
     if not os.path.exists(sys.argv[1]):
-        raise FileNotFoundError("image not found")
+        raise FileNotFoundError(f"Image not found: {sys.argv[1]}")
 
     # Bild mit OpenCV laden.
     image_bgr = cv2.imread(sys.argv[1])
+    if image_bgr is None:
+        raise ValueError(f"Failed to load image: {sys.argv[1]}")
 
     # Ausgabepfad für das visualisierte Maskenbild erzeugen.
-    output_path = os.path.join(os.path.dirname(__file__), "output", os.path.basename(sys.argv[1]).split('.')[0] + "_mask.jpg")
+    output_dir = os.path.join(os.path.dirname(__file__), "output")
+    os.makedirs(output_dir, exist_ok=True)
+    output_path = os.path.join(output_dir, os.path.basename(sys.argv[1]).split('.')[0] + "_mask.jpg")
 
     # Prüfen, ob die Kalibrierdatei vorhanden ist.
     if not os.path.exists(CALIB_FILE):
-        raise FileNotFoundError("file not found")
+        raise FileNotFoundError(f"Calibration file not found: {CALIB_FILE}")
 
     with open(CALIB_FILE, "r") as f:
         data = json.load(f)
@@ -132,6 +135,7 @@ if __name__ == "__main__":
 
     detections = []
     response_bool = True
+    
     for i, box_name in enumerate(results.boxes):
         cls_id = int(box_name.cls[0])
         if cls_id not in TRUCK_CLASSES:
@@ -146,11 +150,7 @@ if __name__ == "__main__":
             mask.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST
         ).astype(bool)
 
-        # Maske an Bildgröße anpassen – YOLO gibt verkleinerte Masken zurück.
-        h, w = image_bgr.shape[:2]
-        mask = cv2.resize(
-            mask.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST
-        ).astype(bool)
+        # FIXED: Removed duplicate mask resize
 
         # Optional könnten die Koordinaten der Bounding Box extrahiert werden.
         # x1, y1, x2, y2 = [int(v) for v in box_name.xyxy[0].tolist()]
@@ -173,10 +173,30 @@ if __name__ == "__main__":
         if line_res and line_res["any_below"]:
             response_bool = False
 
-        if not detections:
-            raise RuntimeError('No trucks detected')
-        else:
-            # Ergebnisbild mit farbigen Masken und Referenzlinie erzeugen, speichern und JSON-Ausgabe für nachgelagerte Systeme oder API-Verarbeitung erzeugen.
-            result_img = draw_results(image_bgr, detections, p1, p2)
-            cv2.imwrite(output_path, result_img)
-            print(json.dumps({"result": response_bool}))
+    # Check detections AFTER the loop (moved outside)
+    if not detections:
+        raise RuntimeError("Keine LKW Fahrzeuge wurden erkannt")
+    
+    # Ergebnisbild mit farbigen Masken und Referenzlinie erzeugen, speichern und JSON-Ausgabe für nachgelagerte Systeme oder API-Verarbeitung erzeugen.
+    result_img = draw_results(image_bgr, detections, p1, p2)
+    cv2.imwrite(output_path, result_img)
+    
+    return {"result": response_bool, "output_path": output_path}
+
+
+# ── Main ─────────────────────────────────────────────────────
+# wird nur ausgeführt, wenn das Skript direkt gestartet wird.
+if __name__ == "__main__":
+    try:
+        result = main()
+        print(json.dumps({"result": result["result"]}))        
+    except (FileNotFoundError, json.JSONDecodeError, ValueError, RuntimeError) as e:
+        error_response = {"error": str(e)}
+        print(json.dumps(error_response), file=sys.stderr)
+        sys.exit(1)
+
+    except Exception as e: 
+        error_response = {"error": f"Unexpected {str(e)}"}
+        print(json.dumps(error_response), file=sys.stderr)
+        sys.exit(1)
+

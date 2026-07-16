@@ -52,7 +52,7 @@ public class AiService
       
       var startInfo = new ProcessStartInfo()
       {
-         FileName = "/Users/busra/Documents/sem6/projekt/ifi_projekt_oas/.venv/bin/python",
+         FileName = CheckOsForPythonCommand(),
          Arguments = $"../segmentation/segment.py \"{imagePath}\"",
          UseShellExecute = false,
          RedirectStandardOutput = true,
@@ -73,7 +73,23 @@ public class AiService
 
          if (process.ExitCode != 0)
          {
-            throw new InvalidOperationException("Fehler: " + err);
+            if (!string.IsNullOrEmpty(err))
+            {
+               try
+               {
+                  var errorResult = JsonSerializer.Deserialize<ErrorResult>(err);
+                  throw new InvalidOperationException(errorResult?.ErrorMessage ?? err);
+               }
+               catch (JsonException)
+               {
+                  // falls error kein JSON ist
+                  throw new InvalidOperationException(err);
+               }
+            }
+            else if (!string.IsNullOrEmpty(output))
+            {
+               throw new InvalidOperationException($"Fehler: {output}");
+            }
          }
 
          var analysisResult = JsonSerializer.Deserialize<AiResult>(output) ?? throw new InvalidOperationException("Ungültige Ausgabe");
@@ -110,6 +126,10 @@ public class AiService
 
    private record AiResult(
       [property: JsonPropertyName("result")] bool Label
+   );
+
+   private record ErrorResult(
+      [property: JsonPropertyName("error")] String ErrorMessage
    );
 
 }

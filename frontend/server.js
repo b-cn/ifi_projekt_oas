@@ -12,11 +12,6 @@ app.use(express.static("public"));
 
 app.post("/upload", upload.single("image"), async (req, res) => {
   try {
-    // Dummy response (am samstag wird mit api gruppe dann gemergt)
-    // res.json({
-    //     position: "OK",
-    //     fazit: "Test erfolgreich (keine echte Analyse)"
-    // });
     const formData = new FormData();
 
     formData.append("image", req.file.buffer, {
@@ -28,21 +23,18 @@ app.post("/upload", upload.single("image"), async (req, res) => {
       body: formData,
     });
 
-    if(!response.ok){
     const result = await response.json();
-    res.status(400).json(result)
+
+    if(!response.ok){
+      res.status(response.status).json(result);
+      return;
     }
 
-    const result = await response.json();
-    res.json(result);
-    // const text = await response.text();
-    //
-    // console.log(text);
-    //
-    // res.send(text);
+    return res.json(result);
+
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Analyse fehlgeschlagen" });
+      console.error(error);
+      return res.status(500).json({ error: "Analyse fehlgeschlagen" });
   }
 });
 
