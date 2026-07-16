@@ -33,31 +33,39 @@ document.addEventListener("DOMContentLoaded", function () {
       });
 
       if (!response.ok) {
-        const invalidFileFormatResult = await response.json();
-        console.log(JSON.stringify(invalidFileFormatResult))
+        const result = await response.json();
+
+        const error =
+          result.error ??
+          result.errors?.Image?.[0] ??
+          result.detail ??
+          "Fehler";
+
         positionBox.style.color = "red";
-        positionBox.innerText = invalidFileFormatResult.errors.Image[0];
-        // return;
-        throw new Error("Serverfehler");
+        positionBox.innerText = "Analyse fehlgeschlagen";
+
+        finalBox.style.color = "red";
+        finalBox.innerText = error;
+
+        return;
       }
-  
+
       const dtoResult = await response.json();
 
-      if(dtoResult.label )
-      {
+      if (dtoResult.label) {
         positionBox.style.color = "green";
-
-      }else{
+      } else {
         positionBox.style.color = "red";
-
       }
       positionBox.innerText = "Position: " + dtoResult.description;
-  
+
       //finalBox.innerText = dtoResult.label.toString();
       finalBox.innerText = dtoResult.message;
     } catch (error) {
-      finalBox.innerText = "Fehler bei der Analyse!";
       console.error(error);
+
+      finalBox.style.color = "red";
+      finalBox.innerText = error.message;
     }
   };
 });
