@@ -1,21 +1,14 @@
-/**
- * Erstellt eine interaktive Kalibrierungsoberflaeche, mit der vier Punkte auf einem Eingabebild ausgewaehlt werden koennen,
- * um den "Ok-Bereich" zu definieren. Das Bild wird zunaechst ueber den uebergebenen Dateipfad
- * geladen und auf eine feste Groeße skaliert. Anschließend wird ein OpenCV-Fenster geoeffnet, in dem der Benutzer per
- * Mausklick vier Eckpunkte auswaehlen kann. Die ausgewaehlten Punkte werden im Bild visualisiert und als Array zurueckgegeben.
- *
- * @param image_path Pfad zum Eingabebild, auf dem die Skalierungs-/Waagenpunkte ausgewaehlt werden sollen.
- *
- * @return std::array<cv::Point2f, 4> Array mit den vier ausgewaehlten Bildkoordinaten der Kalibrierungspunkte.
- * Hinweis: Falls das Bild nicht geladen werden konnte, wird ein leeres Array zurueckgegeben.
- * Aufuehren ueber: ./outputdatei(.exe) ../test.jpg
- */
-
 #include <opencv2/opencv.hpp>
 #include <array>
 #include <iostream>
 
-struct ScaleData { //statt globale variablen in einem struct buendeln
+/**
+ * Verwaltet den Zustand der interaktiven Kalibrierung zur Definition des Erkennungsbereichs.
+ * Die Klasse stellt alle Informationen bereit, die fuer die Auswahl der Kalibrierungspunkte benoetigt werden
+ * und ermoeglicht das Laden eines Bildes, die interaktive Punktauswahl sowie die Rueckgabe der erfassten Koordinaten.
+ */
+
+struct ScaleData { //statt globale variablen werden alle relevanten Informationen in einem struct gebuendelt
     std::array<cv::Point2f, 4> scale_points{};
     int count = 0;
     cv::Mat img;
@@ -33,8 +26,20 @@ struct ScaleData { //statt globale variablen in einem struct buendeln
  * @param x X-Koordinate des Mauszeigers im Bild.
  * @param y Y-Koordinate des Mauszeigers im Bild.
  * @param userdata Zeiger auf die aktuelle ScaleData-Struktur, um den Zustand der Punktauswahl zu verwalten.
- */
+ */ 
 
+/**
+* Die onMouse Methode  verarbeitet Mausereignisse innerhalb des Kalibrierungsfensters.
+* Bei einem Linksklick wird die aktuelle Mausposition als Kalibrierungspunkt gespeichert, 
+* im Bild markiert und mit den bereits ausgewaehlten Punkten verbunden.
+* ueber den Parameter `userdata` wird eine Instanz der Klasse uebergeben, sodass der aktuelle Zustand der Kalibrierung aktualisiert
+* werden kann.
+*
+* @param event Ausgeloestes Mausereignis.
+* @param x X-Koordinate des Mauszeigers.
+* @param y Y-Koordinate des Mauszeigers.
+* @param userdata Zeiger auf die aktuelle ScaleData-Instanz.
+*/
 void onMouse(int event, int x, int y, int, void* userdata)
 {
     ScaleData* scale = static_cast<ScaleData*>(userdata); //void* in ScaleData* umwandeln, pointer auf state struct (keine kopie)
@@ -53,6 +58,16 @@ void onMouse(int event, int x, int y, int, void* userdata)
 
     cv::imshow(scale->name, scale->img);  //Bild aktualisieren        
 }
+
+/**
+* Laedt das angegebene Bild, skaliert es auf eine feste Groeße und oeffnet eine interaktive Oberflaeche zur Auswahl von vier Kalibrierungspunkten.
+* Nach erfolgreicher Auswahl werden die Bildkoordinaten als Array
+* zurueckgegeben.
+*
+* @param image_path Pfad zum Eingabebild.
+* @return Array mit den vier ausgewaehlten Kalibrierungspunkten. Kann das
+* Bild nicht geladen werden, wird ein leeres Array zurueckgegeben.
+*/
 
 std::array<cv::Point2f, 4> draw_scale(const std::string& image_path) {
     ScaleData scale;
@@ -92,8 +107,18 @@ std::array<cv::Point2f, 4> draw_scale(const std::string& image_path) {
         }
         if (key == 'q' || key == 27) break;
     }
-    return scale.scale_points; 
+    return scale.scale_points; // Array mit den vier ausgewaehlten Kalibrierungspunkten oder leeres Array bei fehlgeschlagenen Laden
 }
+
+/**
+* Einstiegspunkt des Programms. Der Bildpfad wird aus den
+* Kommandozeilenargumenten gelesen, anschließend wird die Kalibrierung
+* gestartet und die ausgewaehlten Koordinaten im JSON-Format gespeichert.
+*
+* @param argc Anzahl der uebergebenen Kommandozeilenargumente.
+* @param argv Feld mit den Kommandozeilenargumenten, wobei `argv[1]` den Pfad zum Eingabebild enthaelt.
+* @return 0 bei erfolgreicher Ausfuehrung, andernfalls ein Fehlercode.
+*/
 
 int main(int argc, char* argv[])
 {
