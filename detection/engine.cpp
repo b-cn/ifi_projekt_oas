@@ -171,8 +171,8 @@ YoloInferencer::~YoloInferencer() {
 
 /**
  * Bereitet ein Eingabebild fuer die YOLO-Inferenz vor.
- * Das Bild wird in das benötigte Farbformat konvertiert, mittels Letterbox an die
- * Modellgröße angepasst und anschließend in einen Tensor fuer ONNX Runtime umgewandelt.
+ * Das Bild wird in das benoetigte Farbformat konvertiert, mittels Letterbox an die
+ * Modellgroeße angepasst und anschließend in einen Tensor fuer ONNX Runtime umgewandelt.
  *
  * @param frame Eingabebild im OpenCV BGR-Format.
  *
@@ -180,7 +180,7 @@ YoloInferencer::~YoloInferencer() {
  */
 std::vector<Ort::Value> YoloInferencer::preprocess(cv::Mat& frame) {
 
-    // Originalgröße speichern, damit Bounding Boxes nach der Inferenz zurueckskaliert werden können.
+    // Originalgroeße speichern, damit Bounding Boxes nach der Inferenz zurueckskaliert werden koennen.
     rawImgSize_ = frame.size();
 
     cv::Mat coloured_frame;
@@ -289,7 +289,7 @@ std::vector<Detection> YoloInferencer::postprocess(std::vector<Ort::Value>& outp
 }
 
 /**
- *Diese Funktion fuehrt die gesamte Inferenz durch, ist öffentlich zugaenglich und fungiert als Hauptfunktion.
+ *Diese Funktion fuehrt die gesamte Inferenz durch, ist oeffentlich zugaenglich und fungiert als Hauptfunktion.
  * @param frame Eingabebild, welches analysiert werden soll.
  * @param conf_threshold Mindestkonfidenz einer Erkennung.
  * @param iou_threshold Schwellenwert fuer Non-Maximum Suppression.
