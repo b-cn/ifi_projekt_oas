@@ -9,9 +9,20 @@ import sys
 import cv2
 import numpy as np
 from ultralytics import YOLO
-from mask_utils import check_mask_vs_line
 import json
 import os
+
+try:
+    from mask_utils import check_mask_vs_line
+except FileNotFoundError as e:
+    error_response = {"error": str(e)}
+    print(json.dumps(error_response), file=sys.stderr)
+    sys.exit(1)
+    
+except Exception as e:
+    error_response = {"error": f"Failed to import mask_utils: {str(e)}"}
+    print(json.dumps(error_response), file=sys.stderr)
+    sys.exit(1)
 
 # Pfad zur Kalibrierdatei, in der die Referenzlinie gespeichert ist.
 CALIB_FILE = os.path.join(os.path.dirname(__file__), "scale_data/scale_line.json")

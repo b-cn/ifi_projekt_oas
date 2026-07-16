@@ -22,7 +22,7 @@ else:
 
 # Sicherstellen, dass die benötigte native Bibliothek vorhanden ist, andernfalls kann die C/C++-Funktion nicht aus Python aufgerufen werden.
 if not os.path.exists(lib_path):
-    raise FileNotFoundError("mask_utils file not found")
+    raise FileNotFoundError("mask_utils Datei wurde nicht gefunden")
 
 mask_utils_lib = ctypes.CDLL(lib_path)
 
