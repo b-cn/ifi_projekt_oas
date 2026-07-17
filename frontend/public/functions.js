@@ -38,8 +38,8 @@ document.addEventListener("DOMContentLoaded", function () {
         console.log(JSON.stringify(result))
         positionBox.style.color = "red";
         const error = result.error ?? result.errors?.Image?.[0] ?? result.detail ?? "Fehler";
+        positionBox.innerText = error;
         return;
-        throw new Error("Serverfehler");
       }
 
       if (result.label) {
