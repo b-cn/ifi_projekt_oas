@@ -6,7 +6,6 @@ namespace Api;
 
 public class AiService
 {
-
    private string CheckOsForPythonCommand()
    {
       return OperatingSystem.IsMacOS() ? "python3" : "python";
@@ -14,27 +13,38 @@ public class AiService
 
    public async Task<IResult> ProcessImages(ClientInfoDTO upload)
    {
-      //Speicherung der Bilder 
-      var path = Path.Combine(Directory.GetCurrentDirectory(), "images");// fuegt dem aktuellen Projektordner den Unterordner "images"
-      if (!Directory.Exists(path))
+      try
       {
-         Directory.CreateDirectory(path);
+         var path = Path.Combine(Directory.GetCurrentDirectory(), "images");
+
+         if (!Directory.Exists(path))
+         {
+            Directory.CreateDirectory(path);
+         }
+
+         Console.WriteLine($"die ID des aktuellen Requests: {upload.Id}");
+
+         var fileName = $"{upload.Id}_{upload.Image.FileName}";
+
+         var fullPath = Path.Combine(path, fileName);
+
+         await using (var fileStream = new FileStream(fullPath, FileMode.Create))
+         {
+            await upload.Image.CopyToAsync(fileStream);
+            await fileStream.FlushAsync();
+         }
+
+         var verdict = await AnalysePosition(fullPath);
+
+         return Results.Ok(verdict);
       }
-
-      Console.WriteLine($"die ID des aktuellen Requests: {upload.Id}");
-
-      var fileName = $"{upload.Id}_{upload.Image.FileName}";
-
-      var fullPath = Path.Combine(path, fileName); //originalnamen behalten
-
-      await using (var fileStream = new FileStream(fullPath, FileMode.Create))
+      catch (Exception e)
       {
-         await upload.Image.CopyToAsync(fileStream);
-         await fileStream.FlushAsync(); //stellt sicher, dass die Datei vollständig geschrieben ist, bevor die KI Verarbeitung startet
+         return Results.Json(
+            new { error = e.Message },
+            statusCode: StatusCodes.Status422UnprocessableEntity
+         );
       }
-
-      var verdict = await AnalysePosition(fullPath);
-      return Results.Ok(verdict);
    }
 
    /*
@@ -46,38 +56,63 @@ public class AiService
    */
    public async Task<ResponseDTO> AnalysePosition(string imagePath)
    {
-      string pyFileName = CheckOsForPythonCommand();
-
-      var startInfo = new ProcessStartInfo()
-      {
-         FileName = pyFileName,
-         Arguments = $"../classification/predict.py \"{imagePath}\"",
-         UseShellExecute = false,
-         RedirectStandardOutput = true,
-         RedirectStandardError = true,
-         CreateNoWindow = true
-      };
-
-      using var process = new Process();
-      process.StartInfo = startInfo;
       try
       {
+         string pyFileName = CheckOsForPythonCommand();
+
+         var scriptPath = "../classification/predict.py";
+
+         if (!File.Exists(scriptPath))
+         {
+            throw new FileNotFoundException("predict.py wurde nicht gefunden");
+         }
+
+         var startInfo = new ProcessStartInfo()
+         {
+            FileName = pyFileName,
+            Arguments = $"{scriptPath} \"{imagePath}\"",
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true
+         };
+
+         using var process = new Process();
+         process.StartInfo = startInfo;
+
          process.Start();
+
          var outputTask = process.StandardOutput.ReadToEndAsync();
          var errTask = process.StandardError.ReadToEndAsync();
 
          await process.WaitForExitAsync();
+
          var output = await outputTask;
          var err = await errTask;
 
          if (process.ExitCode != 0)
          {
-            throw new InvalidOperationException("Fehler: " + err);
+            string errorMessage = "Unbekannter Fehler bei der KI-Analyse";
+
+            if (!string.IsNullOrWhiteSpace(err))
+            {
+               try
+               {
+                  var errorResult = JsonSerializer.Deserialize<ErrorResult>(err.Trim());
+                  errorMessage = errorResult?.ErrorMessage ?? err.Trim();
+               }
+               catch (JsonException)
+               {
+                  errorMessage = err.Trim();
+               }
+            }
+
+            throw new InvalidOperationException(errorMessage);
          }
 
-         var analysisResult = JsonSerializer.Deserialize<AiResult>(output) ?? throw new InvalidOperationException("Ungültige Ausgabe");
+         var analysisResult = JsonSerializer.Deserialize<AiResult>(output)
+            ?? throw new InvalidOperationException("Ungültige Ausgabe");
 
-         //Abghaengig von dem boolean werden unterschiedliche strings erscheinen bzw. an das Frotend weiter geleitet
          string message;
          string description;
 
@@ -90,7 +125,6 @@ public class AiService
          {
             message = "Der LKW ist nicht korrekt geparkt, bitte umparken!";
             description = "Inkorrekt";
-
          }
 
          return new ResponseDTO(
@@ -98,19 +132,18 @@ public class AiService
             description,
             message
          );
-
       }
       catch (Exception e)
       {
          throw new Exception("Fehler: " + e.Message);
       }
-
    }
 
    private record AiResult(
       [property: JsonPropertyName("result")] bool Label
-   //[property: JsonPropertyName("confidence")] double Confidence
    );
 
+   private record ErrorResult(
+      [property: JsonPropertyName("error")] string ErrorMessage
+   );
 }
-

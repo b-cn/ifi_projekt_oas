@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     preview.src = URL.createObjectURL(file);
   };
+
   /*
   Die Funktion startAnalyse wird beim Starten der Analyse aufgerufen. Sie prüft zuerst, ob ein
   Bild ausgewählt wurde, erstellt dann ein FormData-Objekt mit der Bilddatei und sendet dieses
@@ -28,6 +29,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     positionBox.innerText = "Analyse läuft...";
     finalBox.innerText = "";
+
     try {
       const formData = new FormData();
       formData.append("image", file);
@@ -37,8 +39,12 @@ document.addEventListener("DOMContentLoaded", function () {
         body: formData,
       });
 
+      const result = await response.json();
+
       if (!response.ok) {
-        const result = await response.json();
+        console.log(JSON.stringify(result));
+
+        positionBox.style.color = "red";
 
         const error =
           result.error ??
@@ -46,30 +52,22 @@ document.addEventListener("DOMContentLoaded", function () {
           result.detail ??
           "Fehler";
 
-        positionBox.style.color = "red";
-        positionBox.innerText = "Analyse fehlgeschlagen";
-
-        finalBox.style.color = "red";
-        finalBox.innerText = error;
-
+        positionBox.innerText = error;
         return;
       }
 
-      const dtoResult = await response.json();
-
-      if (dtoResult.label) {
+      if (result.label) {
         positionBox.style.color = "green";
       } else {
         positionBox.style.color = "red";
       }
-      positionBox.innerText = "Position: " + dtoResult.description;
 
-      finalBox.innerText = dtoResult.message;
+      positionBox.innerText = "Position: " + result.description;
+
+      finalBox.innerText = result.message;
     } catch (error) {
+      finalBox.innerText = "Fehler";
       console.error(error);
-
-      finalBox.style.color = "red";
-      finalBox.innerText = error.message;
     }
   };
 });

@@ -6,16 +6,37 @@ import sys
 
 
 class InferenceEngine:
+    """
+    Die Klasse InferenceEngine kapselt die Initialisierung und Ausführung einer
+    Bildklassifikation mit einem TensorFlow-Lite-Modell auf einer Google Coral
+    EdgeTPU. Beim Erstellen der Klasse wird versucht, das Modell und die Labels
+    aus dem lokalen model-Verzeichnis zu laden. Über die Methode run() kann ein
+    Bildpfad übergeben werden, woraufhin das Bild eingelesen, vorbereitet und vom
+    Modell klassifiziert wird.
+    """
 
     def __init__(self):
+        """
+        Initialisiert die InferenceEngine mit Standardwerten und startet direkt
+        den Versuch, die Coral EdgeTPU sowie das zugehörige Klassifikationsmodell
+        zu laden.
+        """
+
         self.use_coral = False
+
         self.interpreter = None
+
         self.labels = None
 
         self._init_coral()
 
-    # DETECTION + INIT
     def _init_coral(self):
+        """
+        Versucht, die benötigten PyCoral-Module zu importieren, das EdgeTPU-Modell
+        und die Label-Datei zu laden sowie den TensorFlow-Lite-Interpreter zu
+        initialisieren. Wenn dabei ein Fehler auftritt, wird die Coral-Nutzung
+        deaktiviert und später ein Dummy-Ergebnis zurückgegeben.
+        """
 
         try:
             from pycoral.utils import edgetpu
@@ -23,71 +44,79 @@ class InferenceEngine:
             from pycoral.adapters import common
             from pycoral.adapters import classify
 
-            # Specify the TensorFlow model and labels
             script_dir = pathlib.Path(__file__).parent.absolute()
 
             model_file = os.path.join(script_dir, "model", "model_edgetpu.tflite")
+
             label_file = os.path.join(script_dir, "model", "labels.txt")
 
             self.labels = dataset.read_label_file(label_file)
 
-            # Initialize the TF interpreter
             self.interpreter = edgetpu.make_interpreter(model_file)
+
             self.interpreter.allocate_tensors()
 
             self.common = common
+
             self.classify = classify
 
             self.use_coral = True
 
-        except Exception as e:
-
+        except Exception:
             self.use_coral = False
-            print(f"Coral not detected: {e}", file=sys.stderr)
 
-    # PUBLIC RUN FUNCTION
     def run(self, image_path: str):
+        """
+        Führt die Bildklassifikation für ein Bild aus, dessen Dateipfad übergeben
+        wird. Ist keine Coral EdgeTPU verfügbar, wird ein festes Dummy-Ergebnis
+        zurückgegeben. Andernfalls wird das Bild als Byte-Daten eingelesen und an
+        die interne Inferenzmethode weitergegeben.
+
+        :param image_path: Pfad zur Bilddatei, die klassifiziert werden soll.
+        :return: Dictionary mit dem erkannten Label/Dummy-Ergebnis
+                 {"label": "correct"}.
+        """
 
         if not self.use_coral:
-            # Dummy return
-            return {
-                "label": "correct",
-                "confidence": 0.95
-            }
+            return {"label": "correct"}
 
-        # Load image → bytes
         with open(image_path, "rb") as f:
             image_bytes = f.read()
 
-        # Call inference function
         return self._run_inference(image_bytes)
 
-    #  INFERENCE
     def _run_inference(self, image_data: bytes):
+        """
+        Führt die eigentliche Klassifikation auf Basis der übergebenen Bilddaten
+        aus. Das Bild wird aus Bytes geladen, in RGB konvertiert, auf die vom
+        Modell erwartete Eingabegröße skaliert und anschließend an den Interpreter
+        übergeben. Danach wird die wahrscheinlichste Klasse ermittelt und zurückgegeben.
+        Falls das Modell wider Erwarten keine Klasse zurückgibt, wird eine Exception ausgelöst.
 
-        # Load and resize the image
+        :param image_data: Bilddaten als Bytes, die zuvor aus einer Bilddatei gelesen wurden.
+        :return: Dictionary mit dem erkannten Label.
+        :raise RuntimeError: Wenn das Modell keine Klassifikation zurückgibt.
+        """
         size = self.common.input_size(self.interpreter)
-        image = Image.open(io.BytesIO(image_data)).convert('RGB').resize(size, Image.Resampling.LANCZOS)
 
-        # Run an inference
+        image = (
+            Image.open(io.BytesIO(image_data))
+            .convert("RGB")
+            .resize(size, Image.Resampling.LANCZOS)
+        )
+
         self.common.set_input(self.interpreter, image)
+
         self.interpreter.invoke()
 
-        # Best classes
+        # Liest die wahrscheinlichste Klasse aus; top_k=1 begrenzt die Ausgabe auf das beste Klassifikationsergebnis
         classes = self.classify.get_classes(self.interpreter, top_k=1)
 
-        # If unknown
         if not classes:
-            return {
-                "label": "unknown",
-                "confidence": 0.0
-            }
+            raise RuntimeError("Das Modell hat keine Klassifikation zurückgegeben.")
 
-        # Store best result
         result = classes[0]
 
-        # Return result
         return {
             "label": self.labels.get(result.id, str(result.id)),
-            "confidence": float(result.score)
         }
