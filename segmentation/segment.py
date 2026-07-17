@@ -19,7 +19,7 @@ except FileNotFoundError as e:
     sys.exit(1)
     
 except Exception as e:
-    error_response = {"error": f"mask_utils Importierung fehlgeschlagen: {str(e)}"}
+    error_response = {"error": f"mask_utils-Importierung fehlgeschlagen: {str(e)}"}
     print(json.dumps(error_response), file=sys.stderr)
     sys.exit(1)
 
@@ -37,31 +37,24 @@ CONF_THRESHOLD = 0.3
 response_bool = True
 
 def line_y_at_x(x, p1, p2):
-    """
-    Berechnet den y-Wert einer Geraden an der Position x.
-
+    """Berechnet den y-Wert einer Geraden an der Position x.
     Parameter:
     :param int x: x-Koordinate, für die der y-Wert berechnet werden soll.
     :param int p1: erster Punkt der Linie als Tupel oder Liste, z. B. (x1, y1).
     :param int p2: zweiter Punkt der Linie als Tupel oder Liste, z. B. (x2, y2).
-    :return: int, Ergebnis der Geradengleichung
-    """
+    :return: int, Ergebnis der Geradengleichung"""
     x1, y1 = p1
     x2, y2 = p2
     slope = (y2 - y1) / (x2 - x1)
     return y1 + slope * (x - x1)
 
 def draw_line(image, p1, p2, color=(0, 0, 255), thickness=2):
-    """
-    Zeichnet die durch p1 und p2 definierte Linie über die gesamte Bildbreite.
-
-    Parameter:
+    """Zeichnet die durch p1 und p2 definierte Linie über die gesamte Bildbreite.
     image: Eingabebild im BGR-Format.
     p1: erster Punkt der Linie, z. B. (x1, y1).
     p2: zweiter Punkt der Linie, z. B. (x2, y2).
     color: Linienfarbe im BGR-Format, standardmäßig Rot.
-    thickness: Linienstärke in Pixeln.
-    """
+    thickness: Linienstärke in Pixeln."""
     h, w = image.shape[:2]
     x_start, x_end = 0, w
     y_start = int(line_y_at_x(x_start, p1, p2))
@@ -70,16 +63,12 @@ def draw_line(image, p1, p2, color=(0, 0, 255), thickness=2):
     return image
 
 def draw_results(image_bgr, detections, p1, p2):
-    """
-    Zeichnet die Segmentierungsergebnisse und die Referenzlinie in das Bild.
+    """ Zeichnet die Segmentierungsergebnisse und die Referenzlinie in das Bild.
 
-    Parameter:
     image_bgr: Originalbild im BGR-Format.
     detections: Liste erkannter Objekte inklusive Maske, Label, Konfidenz und Linienprüfung.
     p1: erster Punkt der Referenzlinie.
-    p2: zweiter Punkt der Referenzlinie.
-    """
-
+    p2: zweiter Punkt der Referenzlinie."""
     overlay = image_bgr.copy()
 
     for det in detections:
@@ -179,6 +168,7 @@ if __name__ == "__main__":
     try:
         result = main()
         print(json.dumps({"result": result["result"]}))        
+
     except (FileNotFoundError, json.JSONDecodeError, ValueError, RuntimeError) as e:
         error_response = {"error": str(e)}
         print(json.dumps(error_response), file=sys.stderr)
