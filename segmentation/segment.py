@@ -23,13 +23,13 @@ except Exception as e:
     print(json.dumps(error_response), file=sys.stderr)
     sys.exit(1)
 
-# Pfad zur Kalibrierdatei, in der die Referenzlinie gespeichert ist.
+# Pfad zur Kalibrierdatei mit Referenzlinie
 CALIB_FILE = os.path.join(os.path.dirname(__file__), "scale_data/scale_line.json")
 
-# COCO Datensatz Klassenliste aus coco.yaml, bei dem nur LKW("truck") und Busse("bus") berücksichtigt werden
+# Klassen aus COCO-Datensatz, Klassenliste coco.yaml
 TRUCK_CLASSES = {7: "truck", 5: "bus"}
 
-# Mindest-Konfidenz für YOLO-Erkennungen: Objekte mit geringerer Konfidenz als 0.3 werden ignoriert.
+# Objekte mit geringerer Konfidenz als 0.3 werden ignoriert.
 CONF_THRESHOLD = 0.3
 
 # ─────────────────────────────────────────────────────────────
@@ -38,7 +38,6 @@ response_bool = True
 
 def line_y_at_x(x, p1, p2):
     """
-    line_y_at_x(x, p1, p2):
     Berechnet den y-Wert einer Geraden an der Position x.
 
     Parameter:
@@ -54,7 +53,6 @@ def line_y_at_x(x, p1, p2):
 
 def draw_line(image, p1, p2, color=(0, 0, 255), thickness=2):
     """
-    draw_line(image, p1, p2, color=(0, 0, 255), thickness=2):
     Zeichnet die durch p1 und p2 definierte Linie über die gesamte Bildbreite.
 
     Parameter:
@@ -72,9 +70,7 @@ def draw_line(image, p1, p2, color=(0, 0, 255), thickness=2):
     return image
 
 def draw_results(image_bgr, detections, p1, p2):
-
     """
-    draw_results(image_bgr, detections, p1, p2):
     Zeichnet die Segmentierungsergebnisse und die Referenzlinie in das Bild.
 
     Parameter:
@@ -105,23 +101,19 @@ def draw_results(image_bgr, detections, p1, p2):
     return overlay
 
 def main():
-    # sys.argv[1] enthält den Bildpfad, der beim Skriptaufruf übergeben wird.
     if len(sys.argv) < 2:
         raise ValueError("kein Bildpfad gegeben")
     
     if not os.path.exists(sys.argv[1]):
         raise FileNotFoundError(f"Bild wurde nicht gefunden: {sys.argv[1]}")
 
-   
     image_bgr = cv2.imread(sys.argv[1])
     if image_bgr is None:
         raise ValueError(f"Bild wurde nicht geladen: {sys.argv[1]}")
-
     
     output_dir = os.path.join(os.path.dirname(__file__), "output")
     os.makedirs(output_dir, exist_ok=True)
     output_path = os.path.join(output_dir, os.path.basename(sys.argv[1]).split('.')[0] + "_mask.jpg")
-
     
     if not os.path.exists(CALIB_FILE):
         raise FileNotFoundError(f"Calibration Datei wurde nicht gefunden: {CALIB_FILE}")
@@ -134,9 +126,8 @@ def main():
 
     p1, p2 = data["scale"]
 
-    # Automatischer download von YOLOv8-seg.
+    # Automatischer Download von YOLOv8l-seg, wenn nicht vorhanden (ca 80mb)
     yolo = YOLO("yolov8l-seg.pt")
-
    
     results = yolo(image_bgr, conf=CONF_THRESHOLD, verbose=False)[0]
 
@@ -157,11 +148,9 @@ def main():
             mask.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST
         ).astype(bool)
 
-
         # Optional könnten die Koordinaten der Bounding Box extrahiert werden.
         # x1, y1, x2, y2 = [int(v) for v in box_name.xyxy[0].tolist()]
         mask_uint8 = mask.astype("uint8")
-
         
         line_res = check_mask_vs_line(mask_uint8, p1, p2)
 
@@ -175,22 +164,17 @@ def main():
             }
         )
 
-       
         if line_res and line_res["any_below"]:
             response_bool = False
-
     
     if not detections:
         raise RuntimeError("Keine LKW Fahrzeuge wurden erkannt")
-    
-    
+
     result_img = draw_results(image_bgr, detections, p1, p2)
     cv2.imwrite(output_path, result_img)
     
     return {"result": response_bool, "output_path": output_path}
 
-
-# ── Main ─────────────────────────────────────────────────────
 if __name__ == "__main__":
     try:
         result = main()
@@ -204,4 +188,3 @@ if __name__ == "__main__":
         error_response = {"error": f"Unexpected {str(e)}"}
         print(json.dumps(error_response), file=sys.stderr)
         sys.exit(1)
-

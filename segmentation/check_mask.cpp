@@ -8,16 +8,13 @@
  *
  * Diese Datei enthält die Implementierung der in mask_utils.h deklarierten Funktionen.
  * Eine binäre Segmentierungsmaske wird ausgewertet, indem zunächst alle gesetzten Maskenpixel extrahiert werden.
- * Anschließend wird nur der untere Bereich der Maske betrachtet, um zu prüfen, wie viele dieser Pixel unterhalb einer durch zwei Punkte
- * definierten Referenzlinie liegen. Zusätzlich wird eine C-kompatible Schnittstelle bereitgestellt, damit die Funktion aus Python über ctypes aufgerufen werden kann.
+ * Anschließend wird nur der untere Bereich der Maske betrachtet, um Störungsfaktoren wie Seitenspiegel auszuschließen.
+ * Zusätzlich wird eine C-kompatible Schnittstelle bereitgestellt, damit die Funktion aus Python über ctypes aufgerufen werden kann.
  */
 
 /**
- * @brief array_to_mat - Konvertiert ein flaches C-Array in eine OpenCV-Matrix.
- *
- * Diese Funktion erstellt aus einem eindimensionalen Array eine cv::Mat-Matrix mit einem Kanal und 8-Bit-Pixelwerten.
+ * @brief Konvertiert ein flaches C-Array in eine OpenCV-Matrix.
  * Die Funktion kopiert die Daten nicht, sondern erzeugt eine OpenCV-Ansicht auf den übergebenen Speicherbereich.
- *
  * @param data Zeiger auf die Maskendaten als flaches unsigned-char-Array.
  * @param rows Anzahl der Zeilen der Maske.
  * @param cols Anzahl der Spalten der Maske.
@@ -28,8 +25,7 @@ cv::Mat array_to_mat(const unsigned char* data, int rows, int cols) {
 }
 
 /**
- * @brief check_mask_vs_line - Prüft Segmentierungsmaske gegen Linie.
- *
+ * @brief Prüft Segmentierungsmaske gegen Linie.
  * @param mask Eingabemaske als OpenCV-Matrix, binäre Maske mit 0 für Hintergrund und 1 für Objektpixel.
  * @param p1 1. Punkt der Referenzlinie.
  * @param p2 2. Punkt der Referenzlinie.
@@ -40,7 +36,7 @@ LineCheckResult check_mask_vs_line(const cv::Mat& mask, cv::Point p1, cv::Point 
     mask.convertTo(mask_bool, CV_8UC1);
 
     std::vector<cv::Point> points;
-    cv::findNonZero(mask_bool, points);
+    cv::findNonZero(mask_bool, points); //Maske=1; Hintergrund=0
 
     if (points.empty()) {
         return {0, 0, 0.0f, false, false};
@@ -77,15 +73,12 @@ LineCheckResult check_mask_vs_line(const cv::Mat& mask, cv::Point p1, cv::Point 
     int pixels_below = 0;
     for (size_t i = 0; i < ys_bottom.size(); i++) {
         if (ys_bottom[i] > line_ys[i]) {
-            pixels_below++;
+            pixels_below++; //alle falsch liegenden Pixel
         }
     }
-
-    // Berechnet den Anteil der Pixel unterhalb der Linie bezogen auf alle betrachteten unteren Maskenpixel:
     // Summe von “masken-y > waagenlinien-y = True”-Werten durch die Anzahl der Pixel im unteren Bereich teilen
     float ratio_below = static_cast<float>(pixels_below) / xs_bottom.size();
 
-    // Gibt die berechneten Kennwerte zurück. mostly_above ist true, wenn weniger als 1 % der unteren Pixel unterhalb der Linie liegen.
     return {
         pixels_below,
         static_cast<int>(xs_bottom.size()),

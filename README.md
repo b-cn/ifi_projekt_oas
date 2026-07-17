@@ -1,65 +1,53 @@
-# Object Segmentation
+# Image Segmentation
 
 ## Übersicht
-In dieser Branch "```segmentation```" ist das Object Segmentation Modell unseres Projekts. Für die Objektsegmentierung verwenden wir das ```YOLOv8-Seg-Modell```. Die Implementierung teilt sich auf in Python für die interaktive Kalibrierung und C++ für die performante Ausführung der Segmentierung.
+In dieser Branch "```segmentation```" befindet sich das Modell mit Image Segmentation. Für die Segmentierung wird ```yolov8l-seg```. Die Implementierung teilt sich auf in C++ für die Positionsprüfung und Python für die Ausführung der Segmentierung.
 
-Das System ermöglicht es, interaktiv eine **Referenzlinie** (Waage) auf einem Bild einzuzeichnen. Die Koordinaten dieser Linie werden persistent in einer **JSON-Datei** gespeichert. Das Segmentierungsmodell nutzt diese Linie anschließend, um die erzeugten Pixel-Masken der erkannten Objekte relativ zur Waage präzise auszuwerten.
+Das System ermöglicht es, interaktiv eine **Referenzlinie** (Waage) auf einem Bild einzuzeichnen. Die Koordinaten dieser Linie werden persistent in einer **JSON-Datei** gespeichert. Die Linie wird genutzt, um die erzeugten Pixel-Masken der erkannten Objekte relativ zur Waage präzise auszuwerten.
 
 ## Funktionen
-* **Interaktive Linien-Kalibrierung mit ```calibrate_scale.py```**
-  * **Zwei-Punkt-Auswahl:** Ermöglicht das manuelle Setzen von 2 Punkten über eine GUI Mithelfens **OpenCV**, um die Waagen-Referenzlinie zu definieren.
-  * **Dynamische Geradenberechnung:** Berechnet anhand der Punkte automatisch die Steigung der Geraden, um die Linie über die gesamte Bildbreite zu zeichnen.
-  * **Persistente Speicherung:** Legt die Koordinaten der Punkte beim Speichern direkt in der Datei ```scale_line.json``` ab.
-* **Objektsegmentierung & Auswertung (```main```)**
-  * **Präzise Maskierung:** Nutzt ```YOLOv8-Seg``` zur pixelgenauen Erkennung und Maskierung von Objekten.
-  * **Linien-Abgleich:** Liest die Referenzlinie aus ```scale_line.json``` aus und wertet die Position der Segmentierungsmasken relativ zu dieser Linie aus.
-* **Hybrid-Inferenz (Python / C++)**
-  * Entwicklungs-Flexibilität: Nutzt Python für die schnelle und visuelle Kalibrierung.
-  * Inferenz-Performance: Setzt für die eigentliche Segmentierung und Pipeline-Ausführung auf schnellen C++ Code mit **OpenCV**-Anbindung.
-## Vorraussetzungen
-Für dieses Projekt werden folgende Komponenten benötigt:
+* **Linien-Kalibrierung mit ```scale.cpp```**
+  * Ermöglicht das manuelle Setzen von 2 Punkten mithilfe von OpenCV, um die Waagen-Referenzlinie zu definieren.
+  * Berechnet anhand der Punkte automatisch die Steigung der Geraden, um die Linie über die gesamte Bildbreite zu zeichnen.
+  * Speichert die Koordinaten der Punkte in der Datei ```scale_line.json```.
+* **Bildegmentierung & -auswertung mit ```segment.py```**
+  * Pixelgenaue Erkennung und Maskierung von Objekten.
+  * Liest die Referenzlinie aus ```scale_line.json``` aus und wertet die Position der Segmentierungsmasken relativ zu dieser Linie mithilfe der importierten Library aus via ```mask_utils.py```
+* **Hybrid-Umsetzung (Python / C++) mit ctypes**
+  * Nutzt Python für die einfache Implementierung der Inferenz
+  * Setzt für die Positionsprüfung die C++-Library ```libmask_utils``` ein (Source-Code in ```check_mask.cpp```)
 
-- [NumPy](https://numpy.org/install/)
-- [OpenCV](https://docs.opencv.org/4.0.0/index.html) (mind. Version 4)
-- [Microsoft Visual C++ (MSVC)](https://code.visualstudio.com/docs/cpp/config-msvc)
-- [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) (für die API)
-- [Node.js](https://nodejs.org/en/download) (mind. Version 24 für das Frontend)
+## Voraussetzungen
+Folgende Tools müssen installiert sein:
+
+- numpy, ultralytics, matplotlib, torch, torchvision
+- OpenCV (mind. Version 4)
+- .NET 10 SDK
+- Node.js (mind. Version 24)
 
 ## Programm starten
 
-### Referenzlinie einzeichnen
+#### Referenzlinie einzeichnen
 
-1. Über den Terminal zu ```scale``` navigieren
+1. In das Verzeichnis ```scale_data``` navigieren
 
 ```bash
-cd .\segmentation\scale_data\
+cd segmentation/scale_data
 ```
 
 2. ```scale``` ausführen
 ```bash
-.\scale.exe ..\BeispielBild.jpg
+./scale(.exe) ../BeispielBild.jpg
 ```
 
-### Api starten
-1. Über den Terminal zum ```api``` Verzeichnis navigieren
-
+#### API starten
 ```bash
-cd .\api\
-```
-2. Api starten
-```bash
-dotnet run
+cd Api && dotnet run
 ```
 
-### Frontend starten
-1. Über den Terminal zum ```frontend``` Verzeichnis navigieren
-
+#### Frontend starten
 ```bash
-cd .\frontend\
-```
-2. ```node.js``` starten
-```bash
-node server.js
+cd frontend && node server.js
 ```
 Folgendes sollte angezeigt werden:
 ```bash

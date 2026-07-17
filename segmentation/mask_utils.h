@@ -2,21 +2,20 @@
 #include <opencv2/opencv.hpp>
 /**
  * @file mask_utils.h
- * @brief Deklariert Funktionen zur Auswertung einer Segmentierungsmaske relativ zu einer Linie.
+ * @brief Deklariert Funktionen zur Auswertung der Segmentierungsmaske relativ zur definierten Linie.
  *
- * Diese Header-Datei definiert die Rückgabestruktur LineCheckResult und deklariert
- * Funktionen zur Auswertung der Segmentierungsmaske im Verhältnis zur Waagenlinie im Bild.
+ * Rückgabestruktur LineCheckResult wird definiert.
  * check_mask_vs_line_c stellt eine C-kompatible Schnittstelle bereit.
  * Diese Schnittstelle ist für den Export aus einer DLL vorgesehen und wird von mask_utils.py verwendet.
  */
 
-/** @brief Enthält die Ergebnisse der Prüfung einer Segmentierungsmaske relativ zu einer Linie. */
+/** @brief Enthält die Ergebnisse der Prüfung. */
 typedef struct {
     int pixels_below_line;
     int total_bottom_pixels;
     float ratio_below;
-    int any_below;      // Liegt mindestens 1 Pixel über der Linie; int: 0 = nein, 1 = ja
-    int mostly_above;   // Liegt ein Grossteil der Maske über der Linie
+    int any_below;
+    int mostly_above;
 } LineCheckResult;
 
 /** @brief check_mask_vs_line - Prüft die Segmentierungsmaske gegen gegebene Linie
