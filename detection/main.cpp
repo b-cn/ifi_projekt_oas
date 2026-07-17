@@ -19,14 +19,11 @@
  * 3. Objekterkennung durchfuehren.
  * 4. Erkannten Bereich mit Zielbereich vergleichen.
  * 5. Ergebnis als JSON ausgeben und Bild speichern.
- * HINWEIS: es wurde sich an folgender Quelle orientiert: https://github.com/FourierMourier/yolov8-onnx-cpp
+ * Grundlage: https://github.com/FourierMourier/yolov8-onnx-cpp
  * Fuer das Projekt wurde es angepasst und vereinfacht
- * Es sollte moeglich sein Infer in einer Schleife mit maximaler Geschwindigkeit auszufuehren, welches beim urspruenglichen Projekt ein Problem darstellte.
- * Außerdem habe wurden bis auf die Erkennungsaufgaben (Detection tasks) alle anderen entfernt, da diese fuer mich wichtig waren
  */
 
-// Speichert das Ergebnis der Positionspruefung.
-struct responseObject 
+struct responseObject
 {
     bool result;
     std::string message;
@@ -39,14 +36,12 @@ struct responseObject
 };
 
  /**
- * Laedt den erlaubten Positionsbereich aus einer JSON-Datei.
- *
+ * @brief Laedt den erlaubten Positionsbereich aus einer JSON-Datei.
  * Die Koordinaten definieren zwei Eckpunkte des gueltigen Bereichs,
  * innerhalb dessen sich die erkannte Bounding Box befinden muss.
  * @param jsonFilePath Pfad zur JSON-Datei.
  * @return Zwei Bildkoordinaten des Zielbereichs.
  */
-
 std::array<cv::Point2f, 2> loadScaleCoordinates(const std::string& jsonFilePath) {
     std::array<cv::Point2f, 2> points;
 
@@ -60,7 +55,6 @@ std::array<cv::Point2f, 2> loadScaleCoordinates(const std::string& jsonFilePath)
         throw std::runtime_error("JSON-Datei konnte nicht geoeffnet werden");
     }
     
-    // Liest die gespeicherten Eckpunkte des Zielbereichs.
     cv::FileNode coords = fileRead["coordinates"];
     if (coords.empty() || !coords.isSeq() || coords.size() != 2) {
         throw std::runtime_error("Fehlerhafte JSON-Datei, Koordinaten konnten nicht geladen werden");
@@ -81,15 +75,11 @@ std::array<cv::Point2f, 2> loadScaleCoordinates(const std::string& jsonFilePath)
  * Startet die komplette Erkennungspipeline und ueberprueft anschließend,
  * ob sich das erkannte Objekt innerhalb des definierten Zielbereichs befindet.
  *
- * Kommandozeilenparameter:
- *
- * argv[1]: Pfad zum Eingabebild.
+ * Kommandozeilenparameter: argv[1]: Pfad zum Eingabebild.
  *
  * Modellparameter:
- *
  * modelPath:
  *   Pfad zum trainierten YOLO ONNX-Modell.
- *
  * provider:
  *   Ausfuehrungsbackend der ONNX Runtime.
  *   Beispiele:
@@ -100,7 +90,6 @@ std::array<cv::Point2f, 2> loadScaleCoordinates(const std::string& jsonFilePath)
  *   JSON-Objekt mit:
  *   - result: true/false
  *   - message: Beschreibung der Position bzw. Korrektur
- *
  * @return 0 bei erfolgreicher Verarbeitung.
  * @return Fehlercode bei auftretenden Problemen.
  */
@@ -108,8 +97,7 @@ std::array<cv::Point2f, 2> loadScaleCoordinates(const std::string& jsonFilePath)
 int main(int argc, char* argv[])
 {
     try {
-        // Initialisierung des YOLO-Modells
-        std::wstring modelPath = L"best.onnx"; 
+        std::wstring modelPath = L"best.onnx";
         const char *logid = "yolo_inference";
         const char *provider = "CPU"; // Alternativ "CUDA"
         
@@ -118,33 +106,31 @@ int main(int argc, char* argv[])
             return -1;
         }
         
-        // Initialisiert die YOLO-Inferenzengine.
         YoloInferencer inferencer(modelPath, logid, provider);
 
-        // Laedt das Eingabebild
-        std::string imagePath = argv[1]; 
+        std::string imagePath = argv[1];
         cv::Mat image = cv::imread(imagePath);
 
         if (image.empty()) {
             throw std::runtime_error("Error: Unable to load: " + imagePath + "!");
         }
-        
-        int new_width = 640;
-        int new_height = 480;
 
-        // Anpassung der Bildgroeße fuer die weitere Verarbeitung
-        cv::Mat resized_image; 
+        if(image.cols != 640 || image.rows != 480) {
+            int new_width = 640;
+            int new_height = 480;
 
-        cv::resize(image, resized_image, cv::Size(new_width, new_height));
+            cv::Mat resized_image;
 
-        image = resized_image;
+            cv::resize(image, resized_image, cv::Size(new_width, new_height));
+
+            image = resized_image;
+        }
         
         std::vector<Detection> detections = inferencer.infer(image, 0.1f, 0.5f); // Confidence Threshold und IoU Threshold
         if (detections.empty()) {
             throw std::runtime_error("Keine Objekte erkannt!");
         }
 
-        // Waagenkoordinaten von JSON-Datei auslesen
         std::filesystem::path jsonPath("data.json");
 
         std::array<cv::Point2f, 2> pointsLoaded = loadScaleCoordinates(jsonPath.string());
@@ -152,10 +138,8 @@ int main(int argc, char* argv[])
         /*
         Wert Initialisierung
         W fuer Waage, P fuer Bbox-Punkte
-        w1 = von json 1.. wert paare
-        w2 = von json 0. wert paare
-        p1 = von code
-        p2 =  px1 + width, py1 - height
+        p1 = vom code
+        p2 = p1.x + width, p1.y - height
         */
         float wx1 = pointsLoaded[0].x;
         float wy1 = pointsLoaded[0].y;
@@ -170,7 +154,7 @@ int main(int argc, char* argv[])
         // Bounding Box der erkannten Position auslesen
         for (const auto &detection : detections) 
         {
-            cv::rectangle(resized_image, detection.box, cv::Scalar(0, 255, 0), 2);
+            cv::rectangle(image, detection.box, cv::Scalar(0, 255, 0), 2);
             //std::cout << "Detection: Class=" << detection.class_id << ", Confidence=" << detection.confidence
                 //     << ", x=" << detection.box.x << ", y=" << detection.box.y
                 //     << ", width=" << detection.box.width << ", height=" << detection.box.height << std::endl;
@@ -179,9 +163,6 @@ int main(int argc, char* argv[])
             px2 = px1 + detection.box.width;
             py2 = py1 + detection.box.height;
         }
-
-        //cv::imshow("output", image);
-        //cv::waitKey(0);
 
         //Standardannahme: Fahrzeug befindet sich korrekt
         responseObject response = responseObject(true, "LKW Position ist korrekt");

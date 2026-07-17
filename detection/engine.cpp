@@ -117,7 +117,6 @@ YoloInferencer::YoloInferencer(std::wstring& modelPath, const char* logid, const
     // laedt die Zuordnung zwischen Klassen-ID und Klassenname aus den Modellmetadaten.
     auto names_item = metadata.find("names");
     if (names_item != metadata.end()) {
-        // Parsen und in ein Iterable von Integern umwandeln
         std::unordered_map<int, std::string> names = parseNames(names_item->second);
         //std::cout << "***Names from metadata***" << std::endl;
         for (const auto& pair : names) {
@@ -230,7 +229,6 @@ std::vector<Ort::Value> YoloInferencer::forward(std::vector<Ort::Value>& inputTe
  * @param iou_threshold Grenzwert fuer ueberlappende Bounding Boxes.
  *
  * @return Liste erkannter Objekte.
- * Hinweis: Große Hilfestellung: @FourierMourier from https://github.com/FourierMourier/yolov8-onnx-cpp
  */
 
 std::vector<Detection> YoloInferencer::postprocess(std::vector<Ort::Value>& outputTensors, float conf_threshold, float iou_threshold) {

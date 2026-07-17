@@ -6,7 +6,6 @@
 #include <vector>
 #include <regex>
 
-// Speichert das Ergebnis einer einzelnen Objekterkennung
 struct Detection {
     cv::Rect box;
     int class_id;
@@ -31,7 +30,7 @@ public:
      */
     YoloInferencer(std::wstring& modelPath, const char* logid, const char* provider);
   
-    ~YoloInferencer(); // Gibt belegte Ressourcen der ONNX Runtime frei.
+    ~YoloInferencer(); 
 
     /**
      * Fuehrt eine komplette Objekterkennung auf einem Bild aus.
@@ -44,7 +43,7 @@ public:
      */
     std::vector<Detection> infer(cv::Mat& frame, float conf_threshold, float iou_threshold);
     
-    cv::Mat getLetterboxedFrame() const { return letterboxedFrame_; } // Gibt das fuer YOLO vorbereitete Letterbox-Bild zurueck.
+    cv::Mat getLetterboxedFrame() const { return letterboxedFrame_; } 
 
 private:
 
@@ -155,7 +154,6 @@ private:
         return result;
     }
 
-    //voher: const int& DEFAULT_LETTERBOX_PAD_VALUE = 114;
     const int DEFAULT_LETTERBOX_PAD_VALUE = 114;
 
     // Passt ein Bild proportional an die Modellgroeße an, bei ehaltenen Seitenverhaltnis 

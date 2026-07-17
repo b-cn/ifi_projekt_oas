@@ -17,9 +17,8 @@ public class AiService
     {
         try
         {
-            //Speicherung der Bilder 
-            var path = Path.Combine(Directory.GetCurrentDirectory(),
-                "images"); // fuegt dem aktuellen Projektordner den Unterordner "images"
+#            var path = Path.Combine(Directory.GetCurrentDirectory(),
+                "images");
             if (!Directory.Exists(path))
             {
                 Directory.CreateDirectory(path);
@@ -29,7 +28,7 @@ public class AiService
 
             var fileName = $"{upload.Id}_{upload.Image.FileName}";
 
-            var fullPath = Path.Combine(path, fileName); //originalnamen behalten
+            var fullPath = Path.Combine(path, fileName);
 
             await using (var fileStream = new FileStream(fullPath, FileMode.Create))
             {
@@ -86,7 +85,6 @@ public class AiService
 
             var analysisResult = JsonSerializer.Deserialize<AiResult>(output) ?? throw new InvalidOperationException("Ungültige Ausgabe");
          
-            //Abghaengig von dem boolean werden unterschiedliche strings erscheinen bzw. an das Frotend weiter geleitet
             string message;
             string description;
 
@@ -101,7 +99,7 @@ public class AiService
                 description = "Inkorrekt";
 
             }
-         
+
             return new ResponseDTO(
                 analysisResult.Label,
                 description,

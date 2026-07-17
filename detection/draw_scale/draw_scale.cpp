@@ -2,13 +2,7 @@
 #include <array>
 #include <iostream>
 
-/**
- * Verwaltet den Zustand der interaktiven Kalibrierung zur Definition des Erkennungsbereichs.
- * Die Klasse stellt alle Informationen bereit, die fuer die Auswahl der Kalibrierungspunkte benoetigt werden
- * und ermoeglicht das Laden eines Bildes, die interaktive Punktauswahl sowie die Rueckgabe der erfassten Koordinaten.
- */
-
-struct ScaleData { //statt globale variablen werden alle relevanten Informationen in einem struct gebuendelt
+struct ScaleData {
     std::array<cv::Point2f, 4> scale_points{};
     int count = 0;
     cv::Mat img;
@@ -17,10 +11,6 @@ struct ScaleData { //statt globale variablen werden alle relevanten Informatione
 
 /**
  * Verarbeitet Mausereignisse im Kalibrierungsfenster.
- * Jeder Linksklick fuegt einen neuen Kalibrierungspunkt hinzu.
- * Die Punkte werden direkt im Bild markiert und miteinander verbunden.
- * Nach Auswahl des vierten Punktes wird die Flaeche geschlossen.
- *
  * Der aktuelle Zustand wird ueber userdata uebergeben, da OpenCV Callback-
  * Funktionen keinen direkten Zugriff auf Klassen- oder Funktionsvariablen haben.
  *
@@ -32,11 +22,11 @@ struct ScaleData { //statt globale variablen werden alle relevanten Informatione
  */
 void onMouse(int event, int x, int y, int, void* userdata)
 {
-    ScaleData* scale = static_cast<ScaleData*>(userdata); //void* in ScaleData* umwandeln, pointer auf state struct (keine kopie)
-    if (event != cv::EVENT_LBUTTONDOWN || scale->count >= 4) return; //nur auf linksklick reagieren und maximal 4 Punkte zulassen
+    ScaleData* scale = static_cast<ScaleData*>(userdata); 
+    if (event != cv::EVENT_LBUTTONDOWN || scale->count >= 4) return;
     
     scale->scale_points[scale->count++] = cv::Point2f(x, y); 
-    cv::circle(scale->img, {x, y}, 6, {0, 200, 255}, -1); // punkt auf bild malen
+    cv::circle(scale->img, {x, y}, 6, {0, 200, 255}, -1);
 
     if (scale->count > 1) {
         cv::line(scale->img, scale->scale_points[scale->count - 2], scale->scale_points[scale->count - 1], {0, 200, 255}, 2);
@@ -46,12 +36,11 @@ void onMouse(int event, int x, int y, int, void* userdata)
         cv::putText(scale->img, "Druecke 's' zum Speichern", {10, scale->img.rows - 20}, cv::FONT_HERSHEY_SIMPLEX, 0.5, {0, 255, 0}, 2);
     }
 
-    cv::imshow(scale->name, scale->img);  //Bild aktualisieren        
+    cv::imshow(scale->name, scale->img);        
 }
 
 /**
 * Laedt das angegebene Bild, skaliert es auf eine feste Groeße und oeffnet eine interaktive Oberflaeche zur Auswahl von vier Kalibrierungspunkten.
-* Nach erfolgreicher Auswahl werden die Bildkoordinaten als Array zurueckgegeben.
 *
 * @param image_path Pfad zum Eingabebild.
 * @return Array mit den vier ausgewaehlten Kalibrierungspunkten. Kann das Bild nicht geladen werden, wird ein leeres Array zurueckgegeben.
@@ -64,21 +53,19 @@ std::array<cv::Point2f, 4> draw_scale(const std::string& image_path) {
         std::cerr << "Fehler beim Laden des Bildes: " << image_path << std::endl;
         return {};
     }
-    int new_width = 640;
-    int new_height = 480;
- 
-    // Erstelle ein leeres Mat-Objekt fuer das skalierte Bild
-    cv::Mat resized_image;
- 
-    // Bildgroeße anpassen
-    cv::resize(scale.img, resized_image, cv::Size(new_width, new_height));
 
-    scale.img = resized_image;
-
+    if(scale.img.cols != 640 || scale.img.rows != 480) {
+        int new_width = 640;
+        int new_height = 480;
+        cv::Mat resized_image;
+        cv::resize(scale.img, resized_image, cv::Size(new_width, new_height));
+        scale.img = resized_image;
+    }
+    
     cv::namedWindow(scale.name);
-    cv::setMouseCallback(scale.name, onMouse, &scale); //&scale: referenz auf scale struct uebergeben
+    cv::setMouseCallback(scale.name, onMouse, &scale); 
 
-    cv::putText(scale.img, "q/esc: quit", {10, 30}, cv::FONT_HERSHEY_SIMPLEX, 0.5, {0, 0, 255}, 2); // anweisungen auf dem Bild anzeigen
+    cv::putText(scale.img, "q/esc: quit", {10, 30}, cv::FONT_HERSHEY_SIMPLEX, 0.5, {0, 0, 255}, 2);
     cv::putText(scale.img, "Reihenfolge: oben links, oben rechts", {10, 60}, cv::FONT_HERSHEY_SIMPLEX, 0.3, {0, 0, 255}, 1); 
     cv::putText(scale.img, "unten rechts, unten links", {10, 90}, cv::FONT_HERSHEY_SIMPLEX, 0.3, {0, 0, 255}, 1); 
 
@@ -95,13 +82,11 @@ std::array<cv::Point2f, 4> draw_scale(const std::string& image_path) {
         }
         if (key == 'q' || key == 27) break;
     }
-    return scale.scale_points; // Array mit den vier ausgewaehlten Kalibrierungspunkten oder leeres Array bei fehlgeschlagenen Laden
+    return scale.scale_points;
 }
 
 
 /**
- * Programmeinstieg.
- *
  * Startet die manuelle Definition des Erkennungsbereichs und speichert
  * die ausgewaehlten Koordinaten fuer die spaetere Bildanalyse.
  *
@@ -119,7 +104,6 @@ int main(int argc, char* argv[])
     }
 
     std::array<cv::Point2f, 4> points = draw_scale(argv[1]);
-
 
     cv::FileStorage file("../data.json", cv::FileStorage::WRITE);
 

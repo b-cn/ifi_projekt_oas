@@ -14,13 +14,13 @@ builder.Services.AddEndpointsApiExplorer(); //endpoints fuer swagger
 builder.Services.AddSwaggerGen(options =>
     {
         options.SwaggerDoc("v1", new OpenApiInfo { Title = "API KI-Bildanalyse", Version = "v1.0" });
-    }); //swagger aktivieren
+    });
 builder.Services.AddAntiforgery();
 builder.Services.AddValidation();
 
-builder.Services.AddScoped<AiService>(); //addscoped: 1 instanz von aiservice pro request
+builder.Services.AddScoped<AiService>();
 
-var app = builder.Build(); //anwendung bauen
+var app = builder.Build();
 
 app.UseCors("AllowAll");
 
@@ -31,7 +31,7 @@ if (app.Environment.IsDevelopment())
 }
 app.UseAntiforgery();
 
-app.UseHttpsRedirection(); //https umleitung
+app.UseHttpsRedirection();
 
 app.MapPost("/analyse", async (AiService aiService, [FromForm] ReceiveClientInfoDTO image) =>
     {
