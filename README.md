@@ -1,9 +1,9 @@
 # Image Segmentation
 
 ## Übersicht
-In dieser Branch "```segmentation```" befindet sich das Modell mit Image Segmentation. Für die Segmentierung wird ```yolov8l-seg```. Die Implementierung teilt sich auf in C++ für die Positionsprüfung und Python für die Ausführung der Segmentierung.
+In diesem Branch befindet sich das Modell mit Image Segmentation. Für die Segmentierung wird ```yolov8l-seg``` verwendet. Die Implementierung teilt sich auf in C++ für die Positionsprüfung und Python für die Ausführung der Segmentierung.
 
-Das System ermöglicht es, interaktiv eine **Referenzlinie** (Waage) auf einem Bild einzuzeichnen. Die Koordinaten dieser Linie werden persistent in einer **JSON-Datei** gespeichert. Die Linie wird genutzt, um die erzeugten Pixel-Masken der erkannten Objekte relativ zur Waage präzise auszuwerten.
+Das System ermöglicht es, interaktiv eine Referenzlinie (Waage) auf einem Bild einzuzeichnen. Die Koordinaten dieser Linie werden persistent in einer JSON-Datei gespeichert. Die Linie wird genutzt, um die erzeugten Pixel-Masken der erkannten Objekte relativ zur Waage präzise auszuwerten.
 
 ## Funktionen
 * **Linien-Kalibrierung mit ```scale.cpp```**
@@ -24,6 +24,7 @@ Folgende Tools müssen installiert sein:
 - OpenCV (mind. Version 4)
 - .NET 10 SDK
 - Node.js (mind. Version 24)
+- Python 3.13
 
 ## Programm starten
 
