@@ -34,8 +34,6 @@ CONF_THRESHOLD = 0.3
 
 # ─────────────────────────────────────────────────────────────
 
-response_bool = True
-
 def line_y_at_x(x, p1, p2):
     """Berechnet den y-Wert einer Geraden an der Position x.
     Parameter:
@@ -157,7 +155,7 @@ def main():
             response_bool = False
     
     if not detections:
-        raise RuntimeError("Keine LKW Fahrzeuge wurden erkannt")
+        raise RuntimeError("Keine Fahrzeuge erkannt")
 
     result_img = draw_results(image_bgr, detections, p1, p2)
     cv2.imwrite(output_path, result_img)
@@ -166,8 +164,8 @@ def main():
 
 if __name__ == "__main__":
     try:
-        result = main()
-        print(json.dumps({"result": result["result"]}))        
+        main_output = main()
+        print(json.dumps({"result": main_output["result"]}))        
 
     except (FileNotFoundError, json.JSONDecodeError, ValueError, RuntimeError) as e:
         error_response = {"error": str(e)}

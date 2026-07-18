@@ -10,7 +10,7 @@ builder.Services.AddCors(options =>
         AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
 });
 
-builder.Services.AddEndpointsApiExplorer(); //endpoints fuer swagger
+builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
     {
         options.SwaggerDoc("v1", new OpenApiInfo { Title = "API KI-Bildanalyse", Version = "v1.0" });
@@ -20,7 +20,7 @@ builder.Services.AddValidation();
 
 builder.Services.AddScoped<AiService>(); //1 instanz von aiservice pro request
 
-var app = builder.Build(); //anwendung bauen
+var app = builder.Build();
 
 app.UseCors("AllowAll");
 

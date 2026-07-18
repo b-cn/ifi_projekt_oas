@@ -14,108 +14,116 @@ public class AiService
    
    public async Task<IResult> ProcessImages(ClientInfoDTO upload)
    {
-      var path = Path.Combine(Directory.GetCurrentDirectory(), "images");
-      if (!Directory.Exists(path))
+      try
       {
-         Directory.CreateDirectory(path);
+         var path = Path.Combine(Directory.GetCurrentDirectory(), "images");
+         if (!Directory.Exists(path))
+         {
+            Directory.CreateDirectory(path);
+         }
+
+         Console.WriteLine($"die ID des aktuellen Requests: {upload.Id}");
+
+         var fileName = $"{upload.Id}_{upload.Image.FileName}";
+
+         var fullPath = Path.Combine(path, fileName);
+         
+         await using (var fileStream = new FileStream(fullPath, FileMode.Create))
+         {
+            await upload.Image.CopyToAsync(fileStream);
+            await fileStream.FlushAsync(); //stellt sicher, dass die Datei vollständig geschrieben ist, bevor die KI Verarbeitung startet
+         }
+         var verdict = await AnalysePosition(fullPath);
+         return Results.Ok(verdict);
       }
-
-      Console.WriteLine($"die ID des aktuellen Requests: {upload.Id}");
-
-      var fileName = $"{upload.Id}_{upload.Image.FileName}";
-
-      var fullPath = Path.Combine(path, fileName);
-      
-      await using (var fileStream = new FileStream(fullPath, FileMode.Create))
+      catch (Exception e)
       {
-         await upload.Image.CopyToAsync(fileStream);
-         await fileStream.FlushAsync(); //stellt sicher, dass die Datei vollständig geschrieben ist, bevor die KI Verarbeitung startet
+         return Results.Problem("Fehler: " + e.Message);
       }
-      var verdict = await AnalysePosition(fullPath);
-      return Results.Ok(verdict);
    }
 
    public async Task<ResponseDTO> AnalysePosition(string imagePath)
    {
       try
       {
-      string pyFileName = CheckOsForPythonCommand();
+         string script = "../segmentation/segment.py";
 
-      string script = "../segmentation/segment.py";
-
-       if (!File.Exists(script)) 
-         {
-            throw new FileNotFoundException("segment.py nicht gefunden");
-         }
-      
-      var startInfo = new ProcessStartInfo()
-      {
-         FileName = CheckOsForPythonCommand(),
-         Arguments = $"../segmentation/segment.py \"{imagePath}\"",
-         UseShellExecute = false,
-         RedirectStandardOutput = true,
-         RedirectStandardError = true,
-         CreateNoWindow = true
-      };
-
-      using var process = new Process();
-      process.StartInfo = startInfo;
-      
-         process.Start();
-         var outputTask = process.StandardOutput.ReadToEndAsync();
-         var errTask = process.StandardError.ReadToEndAsync();
-
-         await process.WaitForExitAsync();
-         var output = await outputTask;
-         var err = await errTask;
-
-         if (process.ExitCode != 0)
-         {
-            if (!string.IsNullOrEmpty(err))
+         if (!File.Exists(script)) 
             {
-               try
+               throw new FileNotFoundException("segment.py nicht gefunden");
+            }
+         
+         var startInfo = new ProcessStartInfo()
+         {
+            FileName = CheckOsForPythonCommand(),
+            Arguments = script + " " + imagePath,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true
+         };
+
+         using var process = new Process();
+         process.StartInfo = startInfo;
+         
+            process.Start();
+            var outputTask = process.StandardOutput.ReadToEndAsync();
+            var errTask = process.StandardError.ReadToEndAsync();
+
+            await process.WaitForExitAsync();
+            var output = await outputTask;
+            var err = await errTask;
+
+            if (process.ExitCode != 0)
+            {
+               if (!string.IsNullOrEmpty(err))
                {
-                  var errorResult = JsonSerializer.Deserialize<ErrorResult>(err);
-                  throw new InvalidOperationException(errorResult?.ErrorMessage ?? err);
+                  try
+                  {
+                     var errorResult = JsonSerializer.Deserialize<ErrorResult>(err);
+                     throw new InvalidOperationException(errorResult?.ErrorMessage ?? err);
+                  }
+                  catch (JsonException)
+                  {
+                     // falls error kein JSON ist
+                     throw new InvalidOperationException(err);
+                  }
                }
-               catch (JsonException)
+               else if (!string.IsNullOrEmpty(output))
                {
-                  // falls error kein JSON ist
-                  throw new InvalidOperationException(err);
+                  throw new InvalidOperationException(output);
                }
             }
-            else if (!string.IsNullOrEmpty(output))
+
+            // nur die letzte Zeile der Ausgabe als json (beim yolo-download können unerwartete konsolenausgaben auftrete)
+            var lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var lastLine = lines.LastOrDefault() ?? string.Empty;
+
+            var analysisResult = JsonSerializer.Deserialize<AiResult>(lastLine) ?? throw new InvalidOperationException("Ungültige Ausgabe");
+            
+            string message;
+            string description;
+
+            if (analysisResult.Label)
             {
-               throw new InvalidOperationException($"Fehler: {output}");
+               message = "Der LKW wurde korrekt geparkt!";
+               description = "Ok";
             }
-         }
-
-         var analysisResult = JsonSerializer.Deserialize<AiResult>(output) ?? throw new InvalidOperationException("Ungültige Ausgabe");
-         
-         string message;
-         string description;
-
-         if (analysisResult.Label)
-         {
-            message = "Der LKW wurde korrekt geparkt!";
-            description = "Ok";
-         }
-         else
-         {
-            message = "Der LKW ist nicht korrekt geparkt, bitte umparken!";
-            description = "Inkorrekt";
-         }
-         
-         return new ResponseDTO(
-            analysisResult.Label,
-            description,
-            message
-         );
-
+            else
+            {
+               message = "Der LKW ist nicht korrekt geparkt, bitte umparken!";
+               description = "Inkorrekt";
+            }
+            
+            return new ResponseDTO(
+               analysisResult.Label,
+               description,
+               message
+            );
       }
       catch (Exception e)
       {
-         throw new Exception("Fehler: " + e.Message);
+         throw new Exception(e.Message);
       }
 
    }
