@@ -12,7 +12,7 @@ Das System ermöglicht es dem Benutzer, interaktiv eine Waage (Erkennungsbereich
   * Speichert die ausgewählten Eckpunkte im der Datei ```data.json```.
 * **Inferenz / Modellausführung in ```engine.cpp```**
   * Objekterkennung mithilfe eines performanten ```YOLOv8n-Modells```.
-  * Ermöglicht eine schnelle und hardwarebeschleunigte Inferenz (CPU/CUDA) des Modells.
+  * Ermöglicht eine schnelle und hardwarebeschleunigte Inferenz (CPU/CUDA) des Modells durch die optimierte Laufzeitumgebung der ```ONNX Runtime```.
 * **Positionsprüfung in ```main.cpp```**
   * Liest die Waagen-Koordinaten aus ```data.json``` aus und vergleicht sie mit der erkannten Fahrzeug-Bounding-Box.
   * Gibt das Prüfergebnis als JSON-Response aus und speichert ein annotiertes Ergebnisbild unter ```outputs/```.
