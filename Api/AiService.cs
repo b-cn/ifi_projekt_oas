@@ -1,51 +1,15 @@
+namespace Api;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Api;
-
 public class AiService
 {
-
     private string CheckOs()
     {
         return OperatingSystem.IsMacOS() ? "app" : "main.exe";
-    }   
-
-   
-    public async Task<IResult> ProcessImages(ClientInfoDTO upload)
-    {
-        try
-        {
-            var path = Path.Combine(Directory.GetCurrentDirectory(),
-                "images");
-            if (!Directory.Exists(path))
-            {
-                Directory.CreateDirectory(path);
-            }
-
-            Console.WriteLine($"die ID des aktuellen Requests: {upload.Id}");
-
-            var fileName = $"{upload.Id}_{upload.Image.FileName}";
-
-            var fullPath = Path.Combine(path, fileName);
-
-            await using (var fileStream = new FileStream(fullPath, FileMode.Create))
-            {
-                await upload.Image.CopyToAsync(fileStream);
-                await fileStream
-                    .FlushAsync(); //stellt sicher, dass die Datei vollständig geschrieben ist, bevor die KI Verarbeitung startet
-            }
-
-            var verdict = await AnalysePosition(fullPath);
-            return Results.Ok(verdict);
-        }
-        catch(Exception e)
-        {
-            throw new Exception(e.Message);
-        }
     }
-
+    
     public async Task<ResponseDTO> AnalysePosition(string imagePath)
     {
         try
@@ -54,7 +18,7 @@ public class AiService
             var exePath = $"../detection/{appName}";
             if (!File.Exists(exePath)) 
             {
-               throw new FileNotFoundException(".exe Datei wurde nicht gefunden");
+               throw new FileNotFoundException("Keine ausführbare Datei gefunden");
             }
             var startInfo = new ProcessStartInfo()
             {
@@ -111,12 +75,11 @@ public class AiService
         {
             throw new Exception("Fehler: " + e.Message);
         }
-
     }
-
+    
     private record AiResult(
         [property: JsonPropertyName("result")] bool Label,
-        [property: JsonPropertyName("message")] String Message
+        [property: JsonPropertyName("message")] string Message
     );
 
 }
