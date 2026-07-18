@@ -7,116 +7,121 @@ namespace Api;
 public class AiService
 {
 
-    private string CheckOs()
-    {
-        return OperatingSystem.IsMacOS() ? "app" : "main.exe";
-    }   
+   private string CheckOs()
+   {
+      return OperatingSystem.IsMacOS() ? "app" : "main.exe";
+   }
 
-   
-    public async Task<IResult> ProcessImages(ClientInfoDTO upload)
-    {
-        try
-        {
-            var path = Path.Combine(Directory.GetCurrentDirectory(),
-                "images");
-            if (!Directory.Exists(path))
-            {
-                Directory.CreateDirectory(path);
-            }
+   public async Task<IResult> ProcessImages(ClientInfoDTO upload)
+   {
+      try
+      {
+         var path = Path.Combine(Directory.GetCurrentDirectory(),
+             "images");
+         if (!Directory.Exists(path))
+         {
+            Directory.CreateDirectory(path);
+         }
 
-            Console.WriteLine($"die ID des aktuellen Requests: {upload.Id}");
+         Console.WriteLine($"die ID des aktuellen Requests: {upload.Id}");
 
-            var fileName = $"{upload.Id}_{upload.Image.FileName}";
+         var fileName = $"{upload.Id}_{upload.Image.FileName}";
 
-            var fullPath = Path.Combine(path, fileName);
+         var fullPath = Path.Combine(path, fileName);
 
-            await using (var fileStream = new FileStream(fullPath, FileMode.Create))
-            {
-                await upload.Image.CopyToAsync(fileStream);
-                await fileStream
-                    .FlushAsync(); //stellt sicher, dass die Datei vollständig geschrieben ist, bevor die KI Verarbeitung startet
-            }
+         await using (var fileStream = new FileStream(fullPath, FileMode.Create))
+         {
+            await upload.Image.CopyToAsync(fileStream);
+            await fileStream
+                .FlushAsync(); //stellt sicher, dass die Datei vollständig geschrieben ist, bevor die KI Verarbeitung startet
+         }
 
-            var verdict = await AnalysePosition(fullPath);
-            return Results.Ok(verdict);
-        }
-        catch(Exception e)
-        {
-            throw new Exception(e.Message);
-        }
-    }
+         var verdict = await AnalysePosition(fullPath);
+         return Results.Ok(verdict);
+      }
+      catch (Exception e)
+      {
+         throw new Exception(e.Message);
+      }
+   }
 
-    public async Task<ResponseDTO> AnalysePosition(string imagePath)
-    {
-        try
-        {
-            string appName = CheckOs();
-            var exePath = $"../detection/{appName}";
-            if (!File.Exists(exePath)) 
-            {
-               throw new FileNotFoundException(".exe Datei wurde nicht gefunden");
-            }
-            var startInfo = new ProcessStartInfo()
-            {
-                FileName = exePath,
-                Arguments = $" \"{imagePath}\"",
-                WorkingDirectory = "../detection",
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                CreateNoWindow = true
-            };
+   /*
+   Diese Methode startet die externe Object-Detection-Anwendung und übergibt den Pfad des
+   gespeicherten Bildes als Parameter. Die Ausgabe der Anwendung wird als JSON gelesen und
+   in ein ResponseDTO umgewandelt, das angibt, ob der LKW korrekt positioniert ist und welche
+   Meldung an das Frontend zurückgegeben werden soll.
+   */
+   public async Task<ResponseDTO> AnalysePosition(string imagePath)
+   {
+      try
+      {
+         string appName = CheckOs();
+         var exePath = $"../detection/{appName}";
+         if (!File.Exists(exePath))
+         {
+            throw new FileNotFoundException(".exe Datei wurde nicht gefunden");
+         }
+         var startInfo = new ProcessStartInfo()
+         {
+            FileName = exePath,
+            Arguments = $" \"{imagePath}\"",
+            WorkingDirectory = "../detection",
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true
+         };
 
-            using var process = new Process();
-            process.StartInfo = startInfo;
-      
-            process.Start();
-            var outputTask = process.StandardOutput.ReadToEndAsync();
-            var errTask = process.StandardError.ReadToEndAsync();
+         using var process = new Process();
+         process.StartInfo = startInfo;
 
-            await process.WaitForExitAsync();
-            var output = await outputTask;
-            var err = await errTask;
+         process.Start();
+         var outputTask = process.StandardOutput.ReadToEndAsync();
+         var errTask = process.StandardError.ReadToEndAsync();
 
-            if (process.ExitCode != 0)
-            {
-                throw new InvalidOperationException("Fehler: " + err);
-            }
+         await process.WaitForExitAsync();
+         var output = await outputTask;
+         var err = await errTask;
 
-            var analysisResult = JsonSerializer.Deserialize<AiResult>(output) ?? throw new InvalidOperationException("Ungültige Ausgabe");
-         
-            string message;
-            string description;
+         if (process.ExitCode != 0)
+         {
+            throw new InvalidOperationException("Fehler: " + err);
+         }
 
-            if (analysisResult.Label)
-            {
-                message = "Der LKW wurde korrekt geparkt!";
-                description = "Ok";
-            }
-            else
-            {
-                message = analysisResult.Message;
-                description = "Inkorrekt";
+         var analysisResult = JsonSerializer.Deserialize<AiResult>(output) ?? throw new InvalidOperationException("Ungültige Ausgabe");
 
-            }
+         string message;
+         string description;
 
-            return new ResponseDTO(
-                analysisResult.Label,
-                description,
-                message
-            );
+         if (analysisResult.Label)
+         {
+            message = "Der LKW wurde korrekt geparkt!";
+            description = "Ok";
+         }
+         else
+         {
+            message = analysisResult.Message;
+            description = "Inkorrekt";
 
-        }
-        catch (Exception e)
-        {
-            throw new Exception("Fehler: " + e.Message);
-        }
+         }
 
-    }
+         return new ResponseDTO(
+             analysisResult.Label,
+             description,
+             message
+         );
 
-    private record AiResult(
-        [property: JsonPropertyName("result")] bool Label,
-        [property: JsonPropertyName("message")] String Message
-    );
+      }
+      catch (Exception e)
+      {
+         throw new Exception("Fehler: " + e.Message);
+      }
+
+   }
+
+   private record AiResult(
+       [property: JsonPropertyName("result")] bool Label,
+       [property: JsonPropertyName("message")] String Message
+   );
 
 }

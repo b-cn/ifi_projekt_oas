@@ -33,6 +33,12 @@ app.UseAntiforgery();
 
 app.UseHttpsRedirection();
 
+/*
+Dieser Endpunkt nimmt ein vom Frontend hochgeladenes Bild entgegen und leitet es an den
+AiService weiter. Dort wird die Object-Detection-Analyse ausgeführt, bei der der LKW erkannt
+und seine Position bewertet wird. Das Ergebnis der Analyse wird anschließend an das Frontend
+zurückgegeben.
+*/
 app.MapPost("/analyse", async (AiService aiService, [FromForm] ReceiveClientInfoDTO image) =>
     {
         try

@@ -3,12 +3,27 @@ const multer = require("multer");
 const FormData = require("form-data");
 const fetch = require("node-fetch").default;
 
+/*
+Dieses Skript startet einen Express-Server, der Bilddateien vom Frontend entgegennimmt
+und sie an einen separaten KI-Server zur Analyse weiterleitet. Die Datei wird mit multer
+im Arbeitsspeicher gespeichert und anschließend als FormData an den Analyse-Endpunkt
+gesendet. Dadurch dient dieser Server als Vermittler zwischen Benutzeroberfläche und
+Bildanalyse-Backend.
+*/
+
 const app = express();
 const port = 3000;
 
 const upload = multer();
 
 app.use(express.static("public"));
+
+/*
+Diese Route verarbeitet den Upload eines einzelnen Bildes. Das Bild muss im Formularfeld
+"image" übergeben werden. multer liest die Datei ein und stellt sie über req.file bereit.
+Danach wird das Bild als FormData an den KI-Server weitergeleitet und das Analyseergebnis
+wird an den Client zurückgegeben.
+*/
 
 app.post("/upload", upload.single("image"), async (req, res) => {
   try {
@@ -26,16 +41,19 @@ app.post("/upload", upload.single("image"), async (req, res) => {
     const result = await response.json();
 
     if (!response.ok) {
-      return res.status(response.status).json(result)
+      return res.status(response.status).json(result);
     }
 
     return res.json(result);
   } catch (error) {
     console.error("Fehler beim Upload/Analyse:", error.message);
 
-    if (error.code === "ECONNREFUSED" || error.message.includes("fetch failed")) {
+    if (
+      error.code === "ECONNREFUSED" ||
+      error.message.includes("fetch failed")
+    ) {
       return res.status(503).json({
-        error: "KI-Server wurde noch nicht gestartet!"
+        error: "KI-Server wurde noch nicht gestartet!",
       });
     }
 
