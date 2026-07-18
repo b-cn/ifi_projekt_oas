@@ -1,5 +1,4 @@
 using Api;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,13 +13,13 @@ builder.Services.AddEndpointsApiExplorer(); //endpoints fuer swagger
 builder.Services.AddSwaggerGen(options =>
     {
         options.SwaggerDoc("v1", new OpenApiInfo { Title = "API KI-Bildanalyse", Version = "v1.0" });
-    }); //swagger aktivieren
+    }); 
 builder.Services.AddAntiforgery();
 builder.Services.AddValidation();
 
-builder.Services.AddScoped<AiService>(); //addscoped: 1 instanz von aiservice pro request
+builder.Services.AddSingleton<AiService>(); 
 
-var app = builder.Build(); //anwendung bauen
+var app = builder.Build(); 
 
 app.UseCors("AllowAll");
 
@@ -31,24 +30,7 @@ if (app.Environment.IsDevelopment())
 }
 app.UseAntiforgery();
 
-app.UseHttpsRedirection(); //https umleitung
-
-/*
-Dieser POST-Endpunkt nimmt ein Bild über ein Formularfeld entgegen und startet die
-Bildanalyse. Das hochgeladene Bild wird in ein ClientInfoDTO umgewandelt, wobei zusätzlich
-eine eindeutige ID für den aktuellen Request erzeugt wird. Anschließend wird das Bild an den
-AiService weitergegeben, der die Datei speichert und die eigentliche KI-Analyse ausführt.
-*/
-app.MapPost("/analyse", async (AiService aiService, [FromForm] ReceiveClientInfoDTO image) =>
-{
-    var clientInfo = new ClientInfoDTO(
-    Guid.NewGuid(),
-    image.Image
-);
-    return await aiService.ProcessImages(clientInfo);
-})
-.DisableAntiforgery();
-
+app.MapAnalyseEndpoint();
 
 app.MapGet("/", () => "API läuft");
 app.Run();

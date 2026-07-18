@@ -11,49 +11,10 @@ public class AiService
       return OperatingSystem.IsMacOS() ? "python3" : "python";
    }
 
-   public async Task<IResult> ProcessImages(ClientInfoDTO upload)
-   {
-      try
-      {
-         var path = Path.Combine(Directory.GetCurrentDirectory(), "images");
-
-         if (!Directory.Exists(path))
-         {
-            Directory.CreateDirectory(path);
-         }
-
-         Console.WriteLine($"die ID des aktuellen Requests: {upload.Id}");
-
-         var fileName = $"{upload.Id}_{upload.Image.FileName}";
-
-         var fullPath = Path.Combine(path, fileName);
-
-         await using (var fileStream = new FileStream(fullPath, FileMode.Create))
-         {
-            await upload.Image.CopyToAsync(fileStream);
-            await fileStream.FlushAsync();
-         }
-
-         var verdict = await AnalysePosition(fullPath);
-
-         return Results.Ok(verdict);
-      }
-      catch (Exception e)
-      {
-         return Results.Json(
-            new { error = e.Message },
-            statusCode: StatusCodes.Status422UnprocessableEntity
-         );
-      }
-   }
-
-   /*
-   Diese Methode startet das externe Python-Skript zur Bildanalyse und übergibt den Pfad des
-   zuvor gespeicherten Bildes als Parameter. Die Ausgabe des Python-Skripts wird aus der
-   Standardausgabe gelesen und als JSON in ein AiResult-Objekt umgewandelt. Abhängig vom
-   erkannten Ergebnis wird anschließend eine verständliche Antwort für das Frontend erzeugt.
-   Fehler aus dem Python-Prozess oder ungültige Ausgaben werden als Exception weitergegeben.
-   */
+   /// <summary>
+   /// Startet das externe Python-Skript zur Bildklassifizierung, übergibt den Pfad des gespeicherten Bildes als Parameter
+   /// </summary>
+   /// <returns>ResponseDTO</returns>
    public async Task<ResponseDTO> AnalysePosition(string imagePath)
    {
       try
