@@ -1,5 +1,4 @@
 using Api;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,7 +17,7 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddAntiforgery();
 builder.Services.AddValidation();
 
-builder.Services.AddScoped<AiService>(); //1 instanz von aiservice pro request
+builder.Services.AddSingleton<AiService>(); 
 
 var app = builder.Build();
 
@@ -33,22 +32,7 @@ app.UseAntiforgery();
 
 app.UseHttpsRedirection();
 
-app.MapPost("/analyse", async (AiService aiService, [FromForm] ReceiveClientInfoDTO image) =>
-{
-    try{
-    var clientInfo = new ClientInfoDTO(
-    Guid.NewGuid(),
-    image.Image
-);
-    return await aiService.ProcessImages(clientInfo);
-    }
-            catch (Exception e)
-        {
-            return Results.Problem(detail: e.Message, statusCode: 500);
-        }
-})
-.DisableAntiforgery();
-
+app.MapAnalyseEndpoint();
 
 app.MapGet("/", () => "API läuft");
 app.Run();

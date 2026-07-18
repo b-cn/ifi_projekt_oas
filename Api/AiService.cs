@@ -1,45 +1,13 @@
+using Api;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Api;
-
 public class AiService
 {
-
    private string CheckOsForPythonCommand()
    {
       return OperatingSystem.IsMacOS() ? "python3" : "python";
-   }   
-   
-   public async Task<IResult> ProcessImages(ClientInfoDTO upload)
-   {
-      try
-      {
-         var path = Path.Combine(Directory.GetCurrentDirectory(), "images");
-         if (!Directory.Exists(path))
-         {
-            Directory.CreateDirectory(path);
-         }
-
-         Console.WriteLine($"die ID des aktuellen Requests: {upload.Id}");
-
-         var fileName = $"{upload.Id}_{upload.Image.FileName}";
-
-         var fullPath = Path.Combine(path, fileName);
-         
-         await using (var fileStream = new FileStream(fullPath, FileMode.Create))
-         {
-            await upload.Image.CopyToAsync(fileStream);
-            await fileStream.FlushAsync(); //stellt sicher, dass die Datei vollständig geschrieben ist, bevor die KI Verarbeitung startet
-         }
-         var verdict = await AnalysePosition(fullPath);
-         return Results.Ok(verdict);
-      }
-      catch (Exception e)
-      {
-         return Results.Problem("Fehler: " + e.Message);
-      }
    }
 
    public async Task<ResponseDTO> AnalysePosition(string imagePath)
@@ -137,4 +105,3 @@ public class AiService
    );
 
 }
-
