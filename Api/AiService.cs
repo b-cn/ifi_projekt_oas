@@ -11,14 +11,10 @@ public class AiService
       return OperatingSystem.IsMacOS() ? "python3" : "python";
    }
 
-   /*
-   Diese Methode startet das externe Python-Skript zur Bildsegmentierung und übergibt den Pfad
-   des gespeicherten Bildes als Parameter. Die Ausgabe des Skripts wird gelesen, wobei nur die
-   letzte Zeile als JSON-Ergebnis ausgewertet wird, da vorher zusätzliche Konsolenausgaben
-   entstehen können. Anschließend wird das Ergebnis in eine verständliche Antwort für das
-   Frontend umgewandelt.
-   */
-
+   /// <summary>
+   /// Startet das externe Python-Skript zur Bildsegmentierung, übergibt den Pfad des gespeicherten Bildes als Parameter
+   /// </summary>
+   /// <returns>ResponseDTO</returns>
    public async Task<ResponseDTO> AnalysePosition(string imagePath)
    {
       try
