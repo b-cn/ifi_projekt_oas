@@ -17,7 +17,7 @@ public class AiService
     {
         try
         {
-#            var path = Path.Combine(Directory.GetCurrentDirectory(),
+            var path = Path.Combine(Directory.GetCurrentDirectory(),
                 "images");
             if (!Directory.Exists(path))
             {
