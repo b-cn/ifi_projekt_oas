@@ -1,4 +1,4 @@
-using Api;
+namespace Api;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -17,9 +17,9 @@ public class AiService
          string script = "../segmentation/segment.py";
 
          if (!File.Exists(script)) 
-            {
-               throw new FileNotFoundException("segment.py nicht gefunden");
-            }
+         {
+            throw new FileNotFoundException("segment.py nicht gefunden");
+         }
          
          var startInfo = new ProcessStartInfo()
          {
