@@ -2,15 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Api;
 
-/*
-Dieses Validierungsattribut prüft, ob eine hochgeladene Datei ein gültiges Bild ist. Dabei
-wird zuerst kontrolliert, ob überhaupt eine Datei vom Typ IFormFile übergeben wurde, ob sie
-nicht leer ist, ob die Dateiendung erlaubt ist und ob die maximale Dateigröße von 10 MB nicht
-überschritten wird. Zusätzlich wird der Datei-Header gelesen, um anhand der sogenannten
-Dateisignatur zu prüfen, ob es sich tatsächlich um eine JPG- oder PNG-Datei handelt und nicht
-nur um eine umbenannte Datei mit falscher Endung.
-*/
-
+/// <summary>
+/// Dieses Validierungsattribut prüft, ob eine hochgeladene Datei ein gültiges Bild ist. Prüft Typ, Dateigröße, Endung und Signatur.
+/// </summary>
 [AttributeUsage(AttributeTargets.Parameter)]
 public sealed class ValidFile : ValidationAttribute
 {

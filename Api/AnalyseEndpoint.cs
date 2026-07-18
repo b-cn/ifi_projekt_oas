@@ -4,6 +4,10 @@ namespace Api;
 
 public static class AnalyseEndpoint
 {
+    /// <summary>
+    /// Definiert den Endpunkt für die Bildanalyse. Der Endpunkt akzeptiert POST-Anfragen mit einem Bild, das analysiert werden soll. Das Bild wird mit einer im ClientInfoDTO definierten ID versehen und an den AI-Service zur Analyse übergeben.
+    /// </summary>
+    /// <param name="app">WebApplication-Instanz</param>
     public static void MapAnalyseEndpoint(this WebApplication app)
     {
         app.MapPost("/analyse", async ([FromForm] ReceiveClientInfoDTO image) =>
@@ -24,6 +28,12 @@ public static class AnalyseEndpoint
         }).DisableAntiforgery();
     }
 
+    ///summary>
+    /// Verarbeitet das hochgeladene Bild, speichert es temporär, ruft den AI-Service zur Analyse auf und gibt das Ergebnis zurück. Nach der Analyse wird das Bild gelöscht.
+    /// </summary>
+    /// <param name="aiService">Instanz des AI-Service</param>
+    /// <param name="upload">ClientInfoDTO mit bild und ID</param>  
+    /// <returns>Ergebnis der Analyse oder Fehler im JSON-Format</returns>
     private static async Task<IResult> ProcessImages(ClientInfoDTO upload, AiService aiService)
     {
 

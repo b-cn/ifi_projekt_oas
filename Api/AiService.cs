@@ -10,6 +10,10 @@ public class AiService
         return OperatingSystem.IsMacOS() ? "app" : "main.exe";
     }
     
+    /// <summary>
+    /// Startet das externe Python-Skript zur Bildsegmentierung, übergibt den Pfad des gespeicherten Bildes als Parameter
+    /// </summary>
+    /// <returns>ResponseDTO</returns>
     public async Task<ResponseDTO> AnalysePosition(string imagePath)
     {
         try
