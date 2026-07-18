@@ -1,7 +1,7 @@
 """
 Der Code lädt ein Bild, segmentiert darin mit einem YOLOv8-Segmentierungsmodell Busse und LKWs,
 prüft deren Masken gegen eine zuvor kalibrierte Linie und gibt anschließend ein Ergebnis zurück.
-Sobald eine erkannte Fahrzeugmaske die definierte Linie unterschreitet beziehungsweise den kritischen
+Sobald eine erkannte Fahrzeugmaske die definierte Linie unterschreitet bzw. den kritischen
 Bereich berührt, wird response_bool auf False gesetzt.
 """
 import sys
@@ -35,38 +35,36 @@ CONF_THRESHOLD = 0.3
 # ─────────────────────────────────────────────────────────────
 
 def line_y_at_x(x, p1, p2):
-    """Berechnet den y-Wert einer Geraden an der Position x.
-    Parameter:
-    :param int x: x-Koordinate, für die der y-Wert berechnet werden soll.
-    :param int p1: erster Punkt der Linie als Tupel oder Liste, z. B. (x1, y1).
-    :param int p2: zweiter Punkt der Linie als Tupel oder Liste, z. B. (x2, y2).
+    """Berechnet den y-Wert einer Geraden an der Position x
+    :param int x: x-Koordinate, für die der y-Wert berechnet werden soll
+    :param int p1: erster Punkt der Linie als Tupel oder Liste, z. B. (x1, y1)
+    :param int p2: zweiter Punkt der Linie als Tupel oder Liste, z. B. (x2, y2)
     :return: int, Ergebnis der Geradengleichung"""
     x1, y1 = p1
     x2, y2 = p2
     slope = (y2 - y1) / (x2 - x1)
     return y1 + slope * (x - x1)
 
-def draw_line(image, p1, p2, color=(0, 0, 255), thickness=2):
+def draw_line(image, p1, p2):
     """Zeichnet die durch p1 und p2 definierte Linie über die gesamte Bildbreite.
-    image: Eingabebild im BGR-Format.
-    p1: erster Punkt der Linie, z. B. (x1, y1).
-    p2: zweiter Punkt der Linie, z. B. (x2, y2).
-    color: Linienfarbe im BGR-Format, standardmäßig Rot.
-    thickness: Linienstärke in Pixeln."""
+    :param image: Eingabebild im BGR-Format
+    :param p1: 1. Punkt der Linie als Tuple (x1, y1)
+    :param p2: 2. Punkt der Linie als Tuple (x2, y2)
+    :return: Das Bild mit der gezeichneten Linie"""
     h, w = image.shape[:2]
     x_start, x_end = 0, w
     y_start = int(line_y_at_x(x_start, p1, p2))
     y_end   = int(line_y_at_x(x_end,   p1, p2))
-    cv2.line(image, (x_start, y_start), (x_end, y_end), color, thickness)
+    cv2.line(image, (x_start, y_start), (x_end, y_end), (0, 0, 255), 2)
     return image
 
 def draw_results(image_bgr, detections, p1, p2):
-    """ Zeichnet die Segmentierungsergebnisse und die Referenzlinie in das Bild.
-
-    image_bgr: Originalbild im BGR-Format.
-    detections: Liste erkannter Objekte inklusive Maske, Label, Konfidenz und Linienprüfung.
-    p1: erster Punkt der Referenzlinie.
-    p2: zweiter Punkt der Referenzlinie."""
+    """Zeichnet die Segmentierungsergebnisse und die Referenzlinie in das Bild.
+    :param image_bgr: Originalbild im BGR-Format
+    :param detections: Liste erkannter Objekte inklusive Maske, Label, Konfidenz und Linienprüfung
+    :param p1: erster Punkt der Referenzlinie
+    :param p2: zweiter Punkt der Referenzlinie
+    :return: Bild mit gezeichneten Masken und Linie"""
     overlay = image_bgr.copy()
 
     for det in detections:
