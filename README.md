@@ -30,7 +30,7 @@ Folgende Tools müssen installiert sein:
 
 ## Programm starten
 
-### Api starten
+### API starten
 ```bash
 cd Api && dotnet run
 ```
