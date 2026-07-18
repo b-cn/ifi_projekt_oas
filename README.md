@@ -2,7 +2,7 @@
 
 ## Übersicht
 
-In diesem Branch befindet sich Modell mit Object Detection. Für die Objekterkennung wird das ```YOLOv8n```-Modell verwendet, das mit der ```ONNX Runtime``` ausgeführt wird. Die Implementierung basiert auf einem [Open-Source-Projekt](https://github.com/K4HVH/YOLOv8-ONNXRuntime-CPP) und wurde für die Anforderungen unseres Projekts angepasst.
+In diesem Branch befindet sich das Modell mit Object Detection. Für die Objekterkennung wird das ```YOLOv8n```-Modell verwendet, das mit der ```ONNX Runtime``` ausgeführt wird. Die Implementierung basiert auf einem [Open-Source-Projekt](https://github.com/K4HVH/YOLOv8-ONNXRuntime-CPP) und wurde für die Anforderungen unseres Projekts angepasst.
 
 Das System ermöglicht es dem Benutzer, interaktiv eine Waage (Erkennungsbereich) auf einem Bild einzuzeichnen. Diese Koordinaten werden persistent in einer JSON-Datei gespeichert und anschließend von der Erkennungs-Engine ausgelesen. Bei der darauffolgenden Objekterkennung wird die Position des Fahrzeugs mit diesem definierten Zielbereich abgeglichen, um zu prüfen, ob das Fahrzeug korrekt auf der Waage positioniert ist.
 
