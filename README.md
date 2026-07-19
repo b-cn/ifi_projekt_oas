@@ -50,7 +50,7 @@ Es werden zwei Container gebaut:
 - frontend: Node.js-Server + Frontend
 
 Der erste Build dauert aufgrund von PyTorch, OpenCV und dem YOLOv8-Modell-Download mehrere Minuten.<br>
-Da die Biblithek `libmask_utils.so` kompiliert werden muss und dafür `libopencv-dev` (über 500 MB) nötig ist, findet ein mehrstufiger Build statt. In das finale Image wird nur die fertige .so-Datei kopiert, ohne `libopencv-dev` beizubehalten.
+Da die Biblithek `libmask_utils.so` kompiliert werden muss und dafür `libopencv-dev` (ca. 1 GB) nötig ist, findet ein mehrstufiger Build statt. In das finale Image wird nur die fertige .so-Datei kopiert, ohne `libopencv-dev` beizubehalten.
 
 Nach erfolgreichem Start:
 
