@@ -1,6 +1,8 @@
-# Image Segmentation
+# Image Segmentation - Container
 
 ## Übersicht
+Dieser Branch kann statt über die manuelle Installation aller Abhängigkeiten (siehe README.md in Branch segmentation/) auch vollständig über Docker gestartet werden.
+
 In diesem Branch befindet sich das Modell mit Image Segmentation. Für die Segmentierung wird ```yolov8l-seg``` verwendet. Die Implementierung teilt sich auf in C++ für die Positionsprüfung und Python für die Ausführung der Segmentierung.
 
 Das System ermöglicht es, interaktiv eine Referenzlinie (Waage) auf einem Bild einzuzeichnen. Die Koordinaten dieser Linie werden persistent in einer JSON-Datei gespeichert. Die Linie wird genutzt, um die erzeugten Pixel-Masken der erkannten Objekte relativ zur Waage präzise auszuwerten.
@@ -20,37 +22,42 @@ Das System ermöglicht es, interaktiv eine Referenzlinie (Waage) auf einem Bild 
 ## Voraussetzungen
 Folgende Tools müssen installiert sein:
 
-- numpy, ultralytics, matplotlib, torch, torchvision
-- OpenCV (mind. Version 4)
-- .NET 10 SDK
-- Node.js (mind. Version 24)
-- Python 3.13
+- Docker (mit docker compose)
+- Eine bereits kalibrierte Referenzlinie im Verzeichnis `segmentation/scale_data`, s. [Referenzlinie einzeichnen](#referenzlinie-einzeichnen). Diese Datei wird nicht im Container erzeugt, sondern von außen eingebunden.
+  - `OpenCV` muss hierfür installiert sein  (?)
 
-## Programm starten
+## Referenzlinie einzeichnen
 
-#### Referenzlinie einzeichnen
-
-1. In das Verzeichnis ```scale_data``` navigieren
+Das Kalibrierungstool `scale` öffnet ein OpenCV-Fenster und benötigt Mausinteraktion. Es muss daher vorab lokal ausgeführt werden:
 
 ```bash
 cd segmentation/scale_data
+./scale(.exe) ../test.jpg
 ```
 
-2. ```scale``` ausführen
+Dabei wird `scale_line.json` im Verzeichnis `segmentation/scale_data/` erzeugt bzw. aktualisiert. Diese Datei wird beim Start der Container den api-Container eingebunden und muss daher vor dem ersten docker compose up vorhanden sein.
+
+## Container bauen und starten
+
+Im Root-Verzeichnis des Branches (wo docker-compose.yml liegt):
+
 ```bash
-./scale(.exe) ../BeispielBild.jpg
+docker compose up --build
 ```
 
-#### API starten
-```bash
-cd Api && dotnet run
-```
+Es werden zwei Container gebaut:
+- api: API + Python-Segmentierung + kompilierte libmask_utils.so
+- frontend: Node.js-Server + Frontend
 
-#### Frontend starten
+Der erste Build dauert aufgrund von PyTorch, OpenCV und dem YOLOv8-Modell-Download mehrere Minuten.<br>
+Da die Biblithek `libmask_utils.so` kompiliert werden muss und dafür `libopencv-dev` (über 500 MB) nötig ist, findet ein mehrstufiger Build statt. In das finale Image wird nur die fertige .so-Datei kopiert, ohne `libopencv-dev` beizubehalten.
+
+Nach erfolgreichem Start:
+
+Frontend: http://localhost:3000<br>
+API: http://localhost:5129 ("API läuft" auf GET /)
+
+Zum Stoppen:
 ```bash
-cd frontend && node server.js
-```
-Folgendes sollte angezeigt werden:
-```bash
-Server läuft auf http://localhost:3000
+docker compose down
 ```
