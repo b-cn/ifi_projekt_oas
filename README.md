@@ -50,10 +50,13 @@ cd Api && dotnet run
 ```bash
 cd frontend && node server.js
 ```
-Folgendes sollte angezeigt werden:
-```bash
-Server läuft auf http://localhost:3000
-```
+
+Nach erfolgreichem Start:
+
+Frontend: http://localhost:3000
+API: http://localhost:5129 (liefert API läuft auf GET /)
+
+Die Bilder mit eingezeichneten Bounding Boxes werden im Verzeichnis `outputs` gespeichert.
 
 ## Quelle
 Dieses Projekt nutzt Code und Konzepte aus folgendem Open-Source-Repository, lizenziert unter Apache 2.0:
