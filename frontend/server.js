@@ -13,6 +13,8 @@ Bildanalyse-Backend.
 const app = express();
 const port = 3000;
 
+const url = process.env.API_URL || "http://localhost:5129/analyse";
+
 const upload = multer();
 
 app.use(express.static("public"));
@@ -32,7 +34,7 @@ app.post("/upload", upload.single("image"), async (req, res) => {
       filename: req.file.originalname,
     });
 
-    const response = await fetch("http://localhost:5129/analyse", {
+    const response = await fetch(url, {
       method: "POST",
       body: formData,
     });
