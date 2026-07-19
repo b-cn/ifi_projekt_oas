@@ -53,7 +53,7 @@ cd frontend && node server.js
 
 Nach erfolgreichem Start:
 
-Frontend: http://localhost:3000
+Frontend: http://localhost:3000<br>
 API: http://localhost:5129 (liefert API läuft auf GET /)
 
 Die Bilder mit eingezeichneten Bounding Boxes werden im Verzeichnis `outputs` gespeichert.
