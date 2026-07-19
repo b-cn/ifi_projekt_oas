@@ -32,7 +32,7 @@ Das Kalibrierungstool `scale` öffnet ein OpenCV-Fenster und benötigt Mausinter
 
 ```bash
 cd segmentation/scale_data
-./scale(.exe) ../test.jpg
+./scale(.exe) <Bildpfad>
 ```
 
 Dabei wird `scale_line.json` im Verzeichnis `segmentation/scale_data/` erzeugt bzw. aktualisiert. Diese Datei wird beim Start der Container den api-Container eingebunden und muss daher vor dem ersten docker compose up vorhanden sein.
@@ -56,6 +56,8 @@ Nach erfolgreichem Start:
 
 Frontend: http://localhost:3000<br>
 API: http://localhost:5129 ("API läuft" auf GET /)
+
+Die segmentieren Bilder werden im Host-Verzeichnis `output` gespeichert.
 
 Zum Stoppen:
 ```bash
