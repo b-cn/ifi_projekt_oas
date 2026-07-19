@@ -23,10 +23,10 @@ Das System ermöglicht es, interaktiv eine Referenzlinie (Waage) auf einem Bild 
 Folgende Tools müssen installiert sein:
 
 - Docker (mit docker compose)
-- Eine bereits kalibrierte Referenzlinie im Verzeichnis `segmentation/scale_data`, s. [Referenzlinie einzeichnen](#referenzlinie-einzeichnen). Diese Datei wird nicht im Container erzeugt, sondern von außen eingebunden.
+- Eine bereits kalibrierte Referenzlinie im Verzeichnis `segmentation/scale_data`, s. [Referenzlinie einzeichnen](#referenzlinie-einzeichnen-auf-dem-host). Diese Datei wird nicht im Container erzeugt, sondern von außen eingebunden.
   - `OpenCV` muss hierfür installiert sein  (?)
 
-## Referenzlinie einzeichnen
+## Referenzlinie einzeichnen (auf dem Host!)
 
 Das Kalibrierungstool `scale` öffnet ein OpenCV-Fenster und benötigt Mausinteraktion. Es muss daher vorab lokal ausgeführt werden:
 
