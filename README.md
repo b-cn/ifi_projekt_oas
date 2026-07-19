@@ -15,7 +15,8 @@ Wenn kein Coral USB Accelerator verfügbar ist oder die Initialisierung fehlschl
 * **Positionsprüfung in ```predict.py```**
   * Prüft, ob das erkannte Label aus ```inference.py``` ```correct``` ist.
   * Gibt das Prüfergebnis als JSON-Response aus.
-
+* **Modelltraining in `training/KIBildanalyse.ipynb`**
+  * Training und Evaluation des Image-Classification-Modells mit MobileNetV2 in Google Colab.
 
 ## Voraussetzungen 
 Folgende Tools müssen installiert sein:
