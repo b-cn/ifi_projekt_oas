@@ -7,7 +7,7 @@ public class AiService
 {
     private string CheckOs()
     {
-        return OperatingSystem.IsMacOS() ? "app" : "main.exe";
+        return OperatingSystem.IsWindows() ? "detect.exe" : "detect";
     }
     
     /// <summary>

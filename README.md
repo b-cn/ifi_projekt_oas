@@ -2,7 +2,7 @@
 
 ## Übersicht
 
-In diesem Branch befindet sich das Modell mit Object Detection. Für die Objekterkennung wird das ```YOLOv8n```-Modell verwendet, das mit der ```ONNX Runtime``` ausgeführt wird. Die Implementierung basiert auf einem [Open-Source-Projekt](https://github.com/K4HVH/YOLOv8-ONNXRuntime-CPP) und wurde für die Anforderungen unseres Projekts angepasst.
+In diesem Branch befindet sich das Modell mit Object Detection. Für die Objekterkennung wird ein eigens trainiertes ```YOLOv8n```-Modell verwendet, das mit ```ONNX Runtime``` ausgeführt wird (`/detection/best.onnx`). Die Implementierung basiert auf einem [Open-Source-Projekt](https://github.com/K4HVH/YOLOv8-ONNXRuntime-CPP) und wurde für die Anforderungen unseres Projekts angepasst.
 
 Das System ermöglicht es dem Benutzer, interaktiv eine Waage (Erkennungsbereich) auf einem Bild einzuzeichnen. Diese Koordinaten werden persistent in einer JSON-Datei gespeichert und anschließend von der Erkennungs-Engine ausgelesen. Bei der darauffolgenden Objekterkennung wird die Position des Fahrzeugs mit diesem definierten Zielbereich abgeglichen, um zu prüfen, ob das Fahrzeug korrekt auf der Waage positioniert ist.
 
@@ -20,25 +20,23 @@ Das System ermöglicht es dem Benutzer, interaktiv eine Waage (Erkennungsbereich
 ## Voraussetzungen 
 Folgende Tools müssen installiert sein:
 
-- C++17
-- [ONNX Runtime](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime) (Version 1.26.0)
-- OpenCV (mind. Version 4)
-- [nlohmann-json](https://github.com/nlohmann/json) (Version 3.12.0)
 - .NET 10 SDK
 - Node.js (mind. Version 24)
+- C++17
+
+- OpenCV (mind. Version 4)
+- [ONNX Runtime](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime) (Version 1.26.0)
+- [nlohmann-json](https://github.com/nlohmann/json) (Version 3.12.0)
 
 ## Programm starten
 
+Vor Ausführung müssen die ausführbaren Dateien `/detection/detect` und `/detection/draw_scale/scale` vorhanden sein. 
+
 ### Waage einzeichnen
-1. In das Verzeichnis ```draw_scale``` navigieren
+```scale``` ausführen
 
 ```bash
-cd detection/draw_scale
-```
-
-2. ```draw_scale``` ausführen
-```bash
-./draw_scale(.exe) ../BeispielBild.jpg
+./detection/scale(.exe) ../detection/BeispielBild.jpg
 ```
 
 #### API starten
