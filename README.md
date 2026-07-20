@@ -29,5 +29,6 @@ Bei diesem Ansatz wird der LKW segmentiert und mit festen Waagen-Koordinaten pix
 ### 4. Image Segmentation containierisiert (`branch: segmentation-container`)
 Ermöglicht Build des Branches segmentation als Docker Container.
 
-
+### 5. Image Segmentation containierisiert (`branch: dev-main-2`)
+Entwurf einer 2-Bilder-Analyse.
 
