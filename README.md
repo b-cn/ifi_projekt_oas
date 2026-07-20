@@ -6,7 +6,7 @@ Dieses Repository beinhaltet verschiedene Prototypen, die zur Prüfung folgender
 
 > Wie kann die Positionskontrolle von LKW auf Waagenspuren mittels einer KI-gestützten Bildanalyse erfolgen?
 
-Um die optimale technologische Lösung zu finden, wurden drei unterschiedliche Ansätze in separaten Branches implementiert.
+Um die optimale Lösung zu finden, wurden drei unterschiedliche Ansätze in separaten Branches implementiert.
 
 
 ## Einblick in die Branches
