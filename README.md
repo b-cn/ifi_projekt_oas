@@ -25,7 +25,7 @@ Folgende Tools müssen installiert sein:
 - Docker (mit docker compose)
 - Eine bereits kalibrierte Referenzlinie im Verzeichnis `segmentation/scale_data`, s. [Referenzlinie einzeichnen](#referenzlinie-einzeichnen-auf-dem-host). Diese Datei wird nicht im Container erzeugt, sondern von außen eingebunden.
   - `OpenCV` muss hierfür installiert sein. 
-  - Auf Windows muss die entsprechende OpenCV dll-Library verfügbar gemacht werden, [siehe](https://docs.opencv.org/4.13.0/d3/d52/tutorial_windows_install.html).
+  - Auf Windows muss die entsprechende OpenCV dll-Library verfügbar gemacht werden, [siehe Anleitungen](https://docs.opencv.org/4.13.0/d3/d52/tutorial_windows_install.html).
 
 
 ## Referenzlinie einzeichnen (auf dem Host!)
